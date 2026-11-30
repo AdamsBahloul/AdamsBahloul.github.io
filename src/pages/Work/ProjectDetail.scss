@@ -35,6 +35,7 @@
 .case-study__closing-copy h2 { margin: 1rem 0; font-size: clamp(2.4rem, 5vw, 5rem); letter-spacing: -.07em; line-height: .95; }
 .case-study__closing-copy > p:not(.case-study__eyebrow) { max-width: 33rem; color: var(--color-muted); line-height: 1.55; }
 .case-study__back { display: inline-flex; align-items: center; gap: 1rem; margin-top: 2.5rem; padding: .85rem 1.2rem; border-radius: 99px; background: var(--color-ink); color: var(--color-paper); font-size: .8rem; text-decoration: none; transition: transform .35s ease; }
+:root[data-theme='red'] .case-study__back { background: var(--color-surface-raised); }
 .case-study__back:hover { transform: translateY(-3px); }
 .case-study__closing-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; }
 .case-study__github { display: inline-flex; align-items: center; gap: .5rem; margin-top: 2.5rem; color: var(--color-ink); font-size: .8rem; font-weight: 600; text-decoration: none; transition: color .2s ease; }

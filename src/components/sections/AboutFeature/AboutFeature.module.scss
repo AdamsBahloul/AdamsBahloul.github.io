@@ -29,11 +29,10 @@
   border: 0;
 }
 .portrait {
-  width: min(100%, 23rem);
+  width: min(100%, 43rem);
   aspect-ratio: .75;
   margin: 0;
   overflow: hidden;
-  border-radius: 3px;
   background: var(--color-surface);
 }
 .portrait img {
@@ -45,18 +44,31 @@
 }
 .copy {
   display: grid;
-  gap: clamp(2.7rem, 7vh, 5.5rem);
+  gap: clamp(2.7rem, 4vh, 5.5rem);
   padding-top: .1em;
 }
 .copy > p {
   max-width: 52rem;
   margin: 0;
   color: var(--color-ink);
-  font-size: clamp(1.9rem, 2.55vw, 3.3rem);
+  font-size: clamp(1.9rem, 2.95vw, 3.3rem);
   font-weight: 450;
   letter-spacing: -.065em;
   line-height: 1.16;
   text-wrap: pretty;
+}
+
+.copy__paragraph
+{
+  max-width: 52rem;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.9rem, 1.55vw, 3.3rem) !important;
+  font-weight: 100;
+  letter-spacing: -.065em;
+  line-height: 1.16;
+  text-wrap: pretty;
+  color: #464646 !important;
 }
 @media (max-width: 62rem) {
   .layout { grid-template-columns: minmax(0, .72fr) minmax(0, 1.45fr); gap: clamp(2.5rem, 6vw, 5rem); }

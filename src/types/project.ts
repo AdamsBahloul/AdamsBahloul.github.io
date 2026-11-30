@@ -7,8 +7,10 @@ export interface Project {
   deliverable: string;
   technologies: string[];
   category: string;
+  difficulty: string;
   year: number;
   services: string[];
   coverImage: string;
   coverAlt: string;
+  githubRepositories: { label: string; url: string }[];
 }

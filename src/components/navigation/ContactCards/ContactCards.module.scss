@@ -51,6 +51,7 @@
   transform: translate(-12%, calc(-50% + 20% + 1vh)) rotate(.45deg);
   will-change: transform;
 }
+:global(:root[data-theme='red']) .contactCard { background: #f0b9a9; }
 .cardHeader { display: flex; justify-content: space-between; gap: 2rem; }
 .eyebrow { color: #a4a39e; }
 .cardHeader h1 { margin: .75rem 0 0; font-size: clamp(2.5rem, 5.2vw, 4.65rem); font-weight: 500; letter-spacing: -.075em; line-height: .9; }

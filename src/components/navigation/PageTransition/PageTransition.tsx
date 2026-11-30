@@ -39,6 +39,7 @@ export default function PageTransition() {
       if (!(origin instanceof Element)) return;
       const anchor = origin.closest<HTMLAnchorElement>('a[href]');
       if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
+      if (anchor.hasAttribute('data-work-project')) return;
       if (anchor.hasAttribute('data-contact-modal')) {
         event.preventDefault();
         window.dispatchEvent(new Event('portfolio:open-contact'));

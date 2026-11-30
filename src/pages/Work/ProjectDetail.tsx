@@ -2,8 +2,6 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { projects } from '../../data/projects';
 import './ProjectDetail.scss';
 
-const githubRepository = 'https://github.com/AdamsBahloul/AdamsBahloul.github.io';
-
 const details = [
   { image: '/images/wide1.avif', alt: 'Wide visual study from the portfolio' },
   { image: '/images/wide2.avif', alt: 'Second wide visual study from the portfolio' },
@@ -25,7 +23,7 @@ export default function ProjectDetail() {
         <h1>{project.title}</h1>
         <p className="case-study__summary">{project.summary}</p>
         <dl className="case-study__meta">
-          <div><dt>Discipline</dt><dd>{project.category}</dd></div>
+          <div><dt>Category / level</dt><dd>{project.category} · {project.difficulty}</dd></div>
           <div><dt>Services</dt><dd>{project.services.join(', ')}</dd></div>
           <div><dt>Year</dt><dd>{project.year}</dd></div>
         </dl>
@@ -43,7 +41,7 @@ export default function ProjectDetail() {
       <p className="case-study__chapter-note">A process shaped by<br />{project.services.join(' · ')}.</p>
       <span className="case-study__chapter-number">/2</span>
       <div className="case-study__approach-copy">
-        <h2>Approach</h2>
+        <h2>Engineering focus</h2>
         <p>{project.approach}</p>
         <h3>Tools &amp; technologies</h3>
         <ul className="case-study__technology-list">
@@ -61,7 +59,7 @@ export default function ProjectDetail() {
     <section className="case-study__chapter case-study__chapter--closing">
       <p className="case-study__chapter-note">Project outcome<br />{project.year}.</p>
       <span className="case-study__chapter-number">/3</span>
-      <div className="case-study__closing-copy"><p className="case-study__eyebrow">Project details</p><h2>{project.title}</h2><p>{project.deliverable}</p><div className="case-study__closing-links"><Link className="case-study__back" to="/work">Back to all work <span>↗</span></Link><a className="case-study__github" href={githubRepository} target="_blank" rel="noreferrer">View GitHub repository <span aria-hidden="true">↗</span></a></div></div>
+      <div className="case-study__closing-copy"><p className="case-study__eyebrow">Project details</p><h2>{project.title}</h2><p>{project.deliverable}</p><div className="case-study__closing-links"><Link className="case-study__back" to="/work">Back to all work <span>↗</span></Link>{project.githubRepositories.map((repository) => <a className="case-study__github" href={repository.url} key={repository.url} target="_blank" rel="noreferrer">{repository.label} <span aria-hidden="true">↗</span></a>)}</div></div>
     </section>
 
     <Link className="case-study__next" to={`/work/${next.slug}`} aria-label={`Next project: ${next.title}`}>

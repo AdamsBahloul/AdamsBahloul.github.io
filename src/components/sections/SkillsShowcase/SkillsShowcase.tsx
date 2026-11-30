@@ -3,18 +3,18 @@ import { gsap, useGSAP } from '../../../animations/gsapConfig';
 import styles from './SkillsShowcase.module.scss';
 
 const skills = [
-  { icon: 'cplusplus', name: 'Embedded C / C++', tone: 'blue' },
-  { icon: 'python', name: 'Python', tone: 'python' },
-  { icon: 'linux', name: 'Embedded Linux', tone: 'ink' },
+  { logo: '/images/logos/c++.jpeg', name: 'Embedded C / C++', tone: 'blue' },
+  { logo: '/images/logos/python.jpeg', name: 'Python', tone: 'python' },
+  { logo: '/images/logos/linux.jpeg', name: 'Embedded Linux', tone: 'ink' },
   { icon: 'stmicroelectronics', name: 'STM32', tone: 'cyan' },
   { icon: 'mqtt', name: 'IoT & MQTT', tone: 'teal' },
-  { icon: 'adobephotoshop', name: 'Photoshop', tone: 'blue' },
-  { icon: 'adobeillustrator', name: 'Illustrator', tone: 'orange' },
-  { icon: 'figma', name: 'Figma', tone: 'figma' },
-  { icon: 'adobeaftereffects', name: 'After Effects', tone: 'purple' },
-  { icon: 'adobepremierepro', name: 'Premiere Pro', tone: 'violet' },
-  { icon: 'blender', name: 'Blender', tone: 'blender' },
-  { mark: '3D', name: '3D & Motion · TouchDesigner (learning)', tone: 'coral' },
+  { logo: '/images/logos/Adobe Photoshop Logo.jpeg', name: 'Photoshop', tone: 'blue' },
+  { logo: '/images/logos/Difference Between Procreate and Illustrator.jpeg', name: 'Illustrator', tone: 'orange' },
+  { logo: '/images/logos/figma.jpeg', name: 'Figma', tone: 'figma' },
+  { logo: '/images/logos/solidworks.jpeg', name: 'SolidWorks', tone: 'purple' },
+  { logo: '/images/logos/Premier.jpeg', name: 'Premiere Pro', tone: 'violet' },
+  { logo: '/images/logos/blender.jpeg', name: 'Blender', tone: 'blender' },
+  { logo: '/images/logos/touchdesigner.jpeg', name: 'TouchDesigner', tone: 'white' },
 ];
 
 export default function SkillsShowcase() {
@@ -93,7 +93,7 @@ export default function SkillsShowcase() {
         {skills.map((skill, index) => (
           <div className={styles.skill} key={skill.name} data-skill-logo style={{ '--skill-index': index } as React.CSSProperties}>
             <span className={`${styles.mark} ${styles[skill.tone]}`} aria-hidden="true">
-              {'icon' in skill ? <img src={`https://cdn.simpleicons.org/${skill.icon}`} alt="" loading="lazy" decoding="async" /> : skill.mark}
+              {'logo' in skill ? <img src={skill.logo} alt="" loading="lazy" decoding="async" /> : 'icon' in skill ? <img src={`https://cdn.simpleicons.org/${skill.icon}`} alt="" loading="lazy" decoding="async" /> : null}
             </span>
             <span className={styles.name}>{skill.name}</span>
           </div>

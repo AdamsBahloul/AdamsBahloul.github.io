@@ -124,6 +124,15 @@
   .identity > :global(section) { color: #fff; }
 }
 
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) { color: #171714; mix-blend-mode: normal; }
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .brand img { filter: brightness(0); }
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .link,
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .link[aria-current='page'],
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .identity > :global(section),
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .gestureToggle,
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .menuToggle { color: #171714; }
+:global(:root[data-theme='red']) .gestureStop { background: var(--color-surface-raised); }
+
 @media (max-width: 62rem) {
   .inner { padding-inline: 3.5vw; }
   .links { gap: clamp(1.25rem, 2.7vw, 2rem); }
@@ -176,6 +185,7 @@
     pointer-events: none;
     transition: transform 640ms cubic-bezier(.76, 0, .24, 1), opacity 360ms ease, visibility 0s linear 640ms;
   }
+  :global(:root[data-theme='red']) .navigation { background: var(--color-surface-raised); }
   .navigationOpen {
     visibility: visible;
     opacity: 1;

@@ -18,6 +18,7 @@
   background: #111;
   will-change: transform;
 }
+:global(:root[data-theme='red']) .panel { background: var(--color-surface-raised); }
 
 .title {
   position: relative;

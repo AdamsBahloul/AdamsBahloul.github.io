@@ -9,6 +9,9 @@
   color: var(--color-ink);
   pointer-events: none;
 }
+:global(:root[data-theme='red']) .controls { color: #171714; }
+:global(:root[data-theme='red']) .themeMenu { color: #171714; }
+:global(:root[data-theme='red']) .themeDot { border-color: #171714; background: #171714; }
 .themeControl { position: relative; z-index: 2; justify-self: start; }
 .themeToggle,
 .gestureButton,

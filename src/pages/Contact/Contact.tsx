@@ -11,7 +11,7 @@ export default function Contact() {
         <div className="contact-page__links">
           <a href="mailto:adamsbahloul@gmail.com">adamsbahloul@gmail.com <span aria-hidden="true">↗</span></a>
           <a href="https://www.linkedin.com/in/bahloul-adam/" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-          <a href="/images/adelabbes.pdf" download="Adam-Bahloul-CV.pdf">Download CV <span aria-hidden="true">↓</span></a>
+          <a href="/images/AdamBahloul.pdf" download="Adam-Bahloul-CV.pdf">Download CV <span aria-hidden="true">↓</span></a>
         </div>
       </Container>
     </section>
