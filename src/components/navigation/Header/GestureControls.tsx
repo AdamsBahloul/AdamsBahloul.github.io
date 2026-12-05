@@ -7,7 +7,7 @@ import styles from './Header.module.scss';
 
 type ControlStatus = 'off' | 'loading' | 'active' | 'error';
 type Point = { x: number; y: number };
-type PinchInteraction = { origin: Point; last: Point; dragging: boolean };
+type PeaceInteraction = { origin: Point; last: Point; dragging: boolean };
 
 const wasmUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/wasm';
 const modelUrl = 'https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/gesture_recognizer.task';
@@ -31,7 +31,9 @@ export default function GestureControls({ className }: { className?: string }) {
   const activeRef = useRef(false);
   const lastFrameRef = useRef(0);
   const gestureRef = useRef({ name: '', since: 0, fired: false });
-  const pinchRef = useRef<PinchInteraction | null>(null);
+  const peaceRef = useRef<PeaceInteraction | null>(null);
+  const scrollFrameRef = useRef(0);
+  const gestureScrollTargetRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<ControlStatus>('off');
   const [message, setMessage] = useState('Camera video is processed on this device.');
@@ -69,7 +71,10 @@ export default function GestureControls({ className }: { className?: string }) {
     sessionRef.current += 1;
     activeRef.current = false;
     cancelAnimationFrame(frameRef.current);
-    pinchRef.current = null;
+    peaceRef.current = null;
+    cancelAnimationFrame(scrollFrameRef.current);
+    scrollFrameRef.current = 0;
+    gestureScrollTargetRef.current = null;
     gestureRef.current = { name: '', since: 0, fired: false };
     recognizerRef.current?.close();
     recognizerRef.current = null;
@@ -88,9 +93,33 @@ export default function GestureControls({ className }: { className?: string }) {
       window.dispatchEvent(new CustomEvent('portfolio:gesture-scroll', { detail: { deltaY } }));
       return;
     }
-    const destination = Math.max(0, window.scrollY + deltaY);
-    if (lenis) lenis.scrollTo(destination, { immediate: true, force: true });
-    else window.scrollTo(0, destination);
+    const current = lenis?.animatedScroll ?? window.scrollY;
+    const limit = lenis?.limit ?? document.documentElement.scrollHeight - window.innerHeight;
+    const target = gestureScrollTargetRef.current ?? current;
+    gestureScrollTargetRef.current = Math.max(0, Math.min(limit, target + deltaY * 0.55));
+    if (scrollFrameRef.current) return;
+
+    const easeScroll = () => {
+      const destination = gestureScrollTargetRef.current;
+      if (destination === null) {
+        scrollFrameRef.current = 0;
+        return;
+      }
+      const position = lenis?.animatedScroll ?? window.scrollY;
+      const distance = destination - position;
+      if (Math.abs(distance) < 0.65) {
+        if (lenis) lenis.scrollTo(destination, { immediate: true, force: true });
+        else window.scrollTo(0, destination);
+        gestureScrollTargetRef.current = null;
+        scrollFrameRef.current = 0;
+        return;
+      }
+      const next = position + distance * 0.14;
+      if (lenis) lenis.scrollTo(next, { immediate: true, force: true });
+      else window.scrollTo(0, next);
+      scrollFrameRef.current = requestAnimationFrame(easeScroll);
+    };
+    scrollFrameRef.current = requestAnimationFrame(easeScroll);
   }, [lenis]);
 
   const panByGesture = useCallback((deltaX: number, deltaY: number) => {
@@ -99,10 +128,8 @@ export default function GestureControls({ className }: { className?: string }) {
       window.dispatchEvent(new CustomEvent('portfolio:gesture-drag', { detail: { deltaX, deltaY } }));
       return;
     }
-    const destination = Math.max(0, window.scrollY - deltaY);
-    if (lenis) lenis.scrollTo(destination, { immediate: true, force: true });
-    else window.scrollTo(0, destination);
-  }, [lenis]);
+    scrollByGesture(-deltaY);
+  }, [scrollByGesture]);
 
   const clickAt = useCallback((point: Point) => {
     const target = document.elementFromPoint(point.x, point.y);
@@ -115,7 +142,7 @@ export default function GestureControls({ className }: { className?: string }) {
     if (!landmarks?.[8]) {
       drawSkeleton();
       setCursor(null);
-      pinchRef.current = null;
+      peaceRef.current = null;
       gestureRef.current = { name: '', since: 0, fired: false };
       return;
     }
@@ -124,31 +151,30 @@ export default function GestureControls({ className }: { className?: string }) {
     const point = { x: (1 - landmarks[8].x) * window.innerWidth, y: landmarks[8].y * window.innerHeight };
     setCursor(point);
     const category = result.gestures[0]?.[0]?.categoryName ?? 'None';
-    const pinched = category !== 'Closed_Fist'
-      && Math.hypot(landmarks[4].x - landmarks[8].x, landmarks[4].y - landmarks[8].y) < 0.055;
+    const peaceSign = category === 'Victory';
 
-    if (pinched) {
-      const pinch = pinchRef.current;
-      if (!pinch) {
-        pinchRef.current = { origin: point, last: point, dragging: false };
+    if (peaceSign) {
+      const peace = peaceRef.current;
+      if (!peace) {
+        peaceRef.current = { origin: point, last: point, dragging: false };
       } else {
-        const moved = Math.hypot(point.x - pinch.origin.x, point.y - pinch.origin.y);
-        if (moved > 14 && !pinch.dragging) {
-          pinch.dragging = true;
-          panByGesture(point.x - pinch.origin.x, point.y - pinch.origin.y);
-        } else if (pinch.dragging) {
-          panByGesture(point.x - pinch.last.x, point.y - pinch.last.y);
+        const moved = Math.hypot(point.x - peace.origin.x, point.y - peace.origin.y);
+        if (moved > 14 && !peace.dragging) {
+          peace.dragging = true;
+          panByGesture(point.x - peace.origin.x, point.y - peace.origin.y);
+        } else if (peace.dragging) {
+          panByGesture(point.x - peace.last.x, point.y - peace.last.y);
         }
-        pinch.last = point;
+        peace.last = point;
       }
-      gestureRef.current = { name: 'Pinch', since: now, fired: true };
+      gestureRef.current = { name: 'Peace sign', since: now, fired: true };
       return;
     }
 
-    if (pinchRef.current) {
-      const pinch = pinchRef.current;
-      if (!pinch.dragging) clickAt(pinch.last);
-      pinchRef.current = null;
+    if (peaceRef.current) {
+      const peace = peaceRef.current;
+      if (!peace.dragging) clickAt(peace.last);
+      peaceRef.current = null;
     }
 
     if (category === 'Open_Palm') {
@@ -261,6 +287,8 @@ export default function GestureControls({ className }: { className?: string }) {
   useEffect(() => () => {
     activeRef.current = false;
     cancelAnimationFrame(frameRef.current);
+    cancelAnimationFrame(scrollFrameRef.current);
+    gestureScrollTargetRef.current = null;
     recognizerRef.current?.close();
     streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
@@ -297,8 +325,8 @@ export default function GestureControls({ className }: { className?: string }) {
             <p className={styles.gestureMessage} aria-live="polite">{message}</p>
             <ul>
               <li><span>Open palm up/down</span> Scroll</li>
-              <li><span>Pinch briefly</span> Click</li>
-              <li><span>Pinch and move</span> Drag</li>
+              <li><span>Peace sign briefly</span> Click</li>
+              <li><span>Peace sign and move</span> Drag</li>
               <li><span>Closed fist</span> Turn off</li>
             </ul>
           </div>

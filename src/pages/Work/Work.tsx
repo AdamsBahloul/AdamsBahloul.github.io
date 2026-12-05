@@ -3,26 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import { projects } from '../../data/projects';
 import './Work.scss';
 
-const CARD = { width: 300, height: 400 };
-const PERSPECTIVE = 1400;
+const CARD = { width: 220, height: 290 };
+const PERSPECTIVE = 1200;
 const WORLD = { width: 1600, height: 1400 };
 // A deliberately irregular image field, inspired by the reference's editorial collage.
 const placements = [
-  { x: 35, y: 25, scale: 1.22, orientation: 'portrait' },
-  { x: 330, y: 135, scale: 0.9, orientation: 'landscape' },
-  { x: 890, y: 10, scale: 0.96, orientation: 'portrait' },
-  { x: 145, y: 465, scale: 0.88, orientation: 'landscape' },
-  { x: 475, y: 500, scale: 1.24, orientation: 'portrait' },
-  { x: 1050, y: 440, scale: 0.92, orientation: 'landscape' },
-  { x: 25, y: 920, scale: 0.94, orientation: 'portrait' },
-  { x: 355, y: 1000, scale: 1.18, orientation: 'landscape' },
-  { x: 1040, y: 900, scale: 0.9, orientation: 'portrait' },
+  { x: 35, y: 25 },
+  { x: 330, y: 135 },
+  { x: 890, y: 10 },
+  { x: 145, y: 465 },
+  { x: 475, y: 500 },
+  { x: 1050, y: 440 },
+  { x: 25, y: 920 },
+  { x: 355, y: 1000 },
+  { x: 1040, y: 900 },
 ];
 // Project depth drives perspective scale, motion speed, and distance haze.
 const layouts = projects.map((_, index) => ({
   ...placements[index % placements.length],
 }));
-const depthLayers = [-400, -300, -210, -120, -20, 80, 180, 300, 420].map((z) => ({
+const depthLayers = [-480, -360, -240, -120, 0, 120, 240, 360, 480].map((z) => ({
   z,
   speed: PERSPECTIVE / (PERSPECTIVE - z),
 }));
@@ -38,6 +38,8 @@ export default function Work() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
+  const pointerMotion = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, strength: 0, targetStrength: 0, initialized: false });
+  const pointerWasActive = useRef(false);
   const [scribbles] = useState(() => {
     return Array.from({ length: 3 }, (_, index) => ({
       x: WORLD.width / 2 + (Math.random() - 0.5) * 900,
@@ -81,6 +83,39 @@ export default function Work() {
         }
         camera.current.x += (target.current.x - camera.current.x) * Math.min(0.2 * step, 1);
         camera.current.y += (target.current.y - camera.current.y) * Math.min(0.2 * step, 1);
+        const pointer = pointerMotion.current;
+        // Ease the cursor field independently from React's camera/layout updates.
+        const pointerBlend = Math.min(0.11 * step, 1);
+        pointer.x += (pointer.targetX - pointer.x) * pointerBlend;
+        pointer.y += (pointer.targetY - pointer.y) * pointerBlend;
+        pointer.strength += (pointer.targetStrength - pointer.strength) * pointerBlend;
+        const pointerActive = pointer.targetStrength > 0.005 || pointer.strength > 0.005;
+        if (pointerActive || pointerWasActive.current) {
+          const tiles = stageRef.current?.querySelectorAll<HTMLElement>('[data-work-wave]');
+          tiles?.forEach((tile) => {
+            const centerX = Number(tile.dataset.waveCenterX);
+            const centerY = Number(tile.dataset.waveCenterY);
+            const depthSpeed = Number(tile.dataset.waveSpeed);
+            const deltaX = centerX - pointer.x;
+            const deltaY = centerY - pointer.y;
+            const distance = Math.hypot(deltaX, deltaY);
+            let offsetX = 0;
+            let offsetY = 0;
+            if (distance > 0) {
+              // A soft, single-lobed field avoids the sharp alternating rings
+              // that made nearby cursor movements throw the cards around.
+              const envelope = Math.exp(-distance / 680);
+              const displacement = envelope * 10 * pointer.strength * (0.9 + depthSpeed * 0.1);
+              offsetX = deltaX / distance * displacement;
+              offsetY = deltaY / distance * displacement;
+            }
+            // Keep pointer motion on its own properties. React owns the base
+            // card position, so camera renders can no longer overwrite it.
+            tile.style.setProperty('--tile-mouse-x', `${offsetX}px`);
+            tile.style.setProperty('--tile-mouse-y', `${offsetY}px`);
+          });
+        }
+        pointerWasActive.current = pointerActive;
         setView((current) => Math.abs(camera.current.x - current.x) > 0.25 || Math.abs(camera.current.y - current.y) > 0.25
           ? { x: camera.current.x, y: camera.current.y }
           : current);
@@ -121,7 +156,9 @@ export default function Work() {
       markScrolling();
       const { deltaY } = (event as CustomEvent<{ deltaY: number }>).detail;
       velocity.current.x = 0;
-      velocity.current.y = Math.max(-42, Math.min(42, velocity.current.y + deltaY * 0.3));
+      // Hand tracking updates less often than a wheel; keep each impulse small
+      // so the existing inertial camera can respond without lurching.
+      velocity.current.y = Math.max(-12, Math.min(12, velocity.current.y + deltaY * 0.025));
     };
     window.addEventListener('portfolio:gesture-drag', onGestureDrag);
     window.addEventListener('portfolio:gesture-scroll', onGestureScroll);
@@ -158,12 +195,37 @@ export default function Work() {
     stageRef.current?.classList.add('is-dragging');
   };
   const dragMove = (event: React.PointerEvent<HTMLElement>) => {
+    const bounds = stageRef.current?.getBoundingClientRect();
+    if (bounds) {
+      const nextPointer = {
+        x: (event.clientX - bounds.left) / bounds.width - 0.5,
+        y: (event.clientY - bounds.top) / bounds.height - 0.5,
+      };
+      const mist = stageRef.current?.querySelector<HTMLElement>('.work-canvas__mist');
+      mist?.style.setProperty('--mist-x', `${nextPointer.x * -12}px`);
+      mist?.style.setProperty('--mist-y', `${nextPointer.y * -9}px`);
+      const pointer = pointerMotion.current;
+      if (!pointer.initialized) {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.initialized = true;
+      }
+      pointer.targetX = event.clientX;
+      pointer.targetY = event.clientY;
+      pointer.targetStrength = 1;
+    }
     if (!drag.current) return;
     const dx = event.clientX - drag.current.x;
     const dy = event.clientY - drag.current.y;
     moveCamera(drag.current.cameraX - dx, drag.current.cameraY - dy);
   };
   const stopDrag = () => { drag.current = null; stageRef.current?.classList.remove('is-dragging'); };
+  const resetPointer = () => {
+    pointerMotion.current.targetStrength = 0;
+    const mist = stageRef.current?.querySelector<HTMLElement>('.work-canvas__mist');
+    mist?.style.setProperty('--mist-x', '0px');
+    mist?.style.setProperty('--mist-y', '0px');
+  };
 
   const openProject = (event: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
     event.preventDefault();
@@ -175,7 +237,7 @@ export default function Work() {
     selectionTimer.current = window.setTimeout(() => navigate(`/work/${slug}`), 980);
   };
 
-  const copies = [-2, -1, 0, 1, 2];
+  const copies = [-1, 0, 1];
   const stageBounds = stageRef.current?.getBoundingClientRect();
   const visibleBounds = stageBounds ? {
     left: Math.max(0, -stageBounds.left),
@@ -184,7 +246,8 @@ export default function Work() {
     bottom: Math.min(stageBounds.height, window.innerHeight - stageBounds.top),
   } : { left: 0, right: viewport.width, top: 0, bottom: viewport.height };
   return <section ref={stageRef} className={`work-canvas ${selectedProject ? 'is-piling' : ''}`} aria-label="Selected work. Scroll or drag to explore projects."
-    onPointerDown={startDrag} onPointerMove={dragMove} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
+    onPointerDown={startDrag} onPointerMove={dragMove} onPointerLeave={resetPointer} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
+    <div className="work-canvas__mist" aria-hidden="true" />
     <div className="work-canvas__welcome" aria-hidden="true">
       <p>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>
       <p>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>
@@ -213,27 +276,30 @@ export default function Work() {
       {projects.map((project, index) => {
         const layout = layouts[index];
         const depth = depthLayers[(projects.length - index - 1) % depthLayers.length];
-        const isLandscape = layout.orientation === 'landscape';
-        const baseWidth = Math.min(CARD.width, viewport.width * (isLandscape ? 0.54 : 0.72));
-        const tileWidth = baseWidth * (isLandscape ? 4 / 3 : 1) * layout.scale;
-        const tileHeight = baseWidth * (isLandscape ? 1 : 4 / 3) * layout.scale;
-        const depthScale = 0.68 + ((depth.z + 400) / 820) * 0.5;
+        const tileWidth = Math.min(CARD.width, viewport.width * 0.42);
+        const tileHeight = tileWidth * CARD.height / CARD.width;
         const nearestTileX = Math.round((view.x - layout.x) / WORLD.width);
         const nearestTileY = Math.round((view.y - layout.y) / WORLD.height);
         return copies.flatMap((tileX) => copies.map((tileY) => {
           if (selectedProject && (tileX !== 0 || tileY !== 0)) return null;
           const repeatX = nearestTileX + tileX;
           const repeatY = nearestTileY + tileY;
-          // CSS perspective handles depth projection; keep the camera motion in world units.
-          const x = layout.x + repeatX * WORLD.width - view.x + viewport.width / 2;
-          const y = layout.y + repeatY * WORLD.height - view.y + viewport.height / 2;
-          const projectedWidth = tileWidth * depthScale * depth.speed;
-          const projectedHeight = tileHeight * depthScale * depth.speed;
-          // Account for transform-origin scaling so mount/unmount follows the card's visible edges.
-          const projectedX = viewport.width / 2 + (x + (1 - depthScale) * tileWidth / 2 - viewport.width / 2) * depth.speed;
-          const projectedY = viewport.height * 0.48 + (y + (1 - depthScale) * tileHeight / 2 - viewport.height * 0.48) * depth.speed;
-          const visible = projectedX + projectedWidth > visibleBounds.left && projectedX < visibleBounds.right
-            && projectedY + projectedHeight > visibleBounds.top && projectedY < visibleBounds.bottom;
+          // Keep all project cards at a consistent rendered size; only positions
+          // respond to their assigned depth layer.
+          const worldX = layout.x + repeatX * WORLD.width - view.x + viewport.width / 2;
+          const worldY = layout.y + repeatY * WORLD.height - view.y + viewport.height / 2;
+          // Project positions through the depth layers while keeping each card's
+          // rendered dimensions identical, so depth reads through motion alone.
+          const projectedX = viewport.width / 2 + (worldX + tileWidth / 2 - viewport.width / 2) * depth.speed - tileWidth / 2;
+          const projectedY = viewport.height * 0.48 + (worldY + tileHeight / 2 - viewport.height * 0.48) * depth.speed - tileHeight / 2;
+          const centerX = projectedX + tileWidth / 2;
+          const centerY = projectedY + tileHeight / 2;
+          const tilePositionX = projectedX;
+          const tilePositionY = projectedY;
+          const projectedWidth = tileWidth;
+          const projectedHeight = tileHeight;
+          const visible = tilePositionX + projectedWidth > visibleBounds.left && tilePositionX < visibleBounds.right
+            && tilePositionY + projectedHeight > visibleBounds.top && tilePositionY < visibleBounds.bottom;
           if (!visible && !selectedProject) return null;
           const key = `${project.slug}-${repeatX}-${repeatY}`;
           const isSelected = selectedProject === project.slug;
@@ -251,9 +317,11 @@ export default function Work() {
           } : undefined;
           const className = `work-tile ${hovered === key ? 'is-hovered' : ''} ${selectedProject ? 'is-piling' : ''} ${isSelected ? 'is-selected' : ''}`;
           return <a href={`/work/${project.slug}`} className={className} key={key}
-            style={{ left: 0, top: 0, width: pileStyle ? pileWidth : tileWidth, height: pileStyle ? pileHeight : tileHeight, '--tile-x': `${pileStyle?.left ?? x}px`, '--tile-y': `${pileStyle?.top ?? y}px`, '--tile-depth': `${pileStyle?.depth ?? depth.z}px`, '--tile-scale': pileStyle?.scale ?? depthScale, '--pile-opacity': pileStyle?.opacity ?? 1, '--pile-delay': `${pileOffset * 38}ms`, zIndex: pileStyle?.zIndex, opacity: pileStyle?.opacity ?? 1 } as React.CSSProperties}
+            style={{ left: 0, top: 0, width: pileStyle ? pileWidth : tileWidth, height: pileStyle ? pileHeight : tileHeight, '--tile-x': `${pileStyle?.left ?? tilePositionX}px`, '--tile-y': `${pileStyle?.top ?? tilePositionY}px`, '--tile-depth': `${pileStyle?.depth ?? 0}px`, '--tile-scale': pileStyle?.scale ?? 1, '--pile-opacity': pileStyle?.opacity ?? 1, '--pile-delay': `${pileOffset * 38}ms`, zIndex: pileStyle?.zIndex, opacity: pileStyle?.opacity ?? 1 } as React.CSSProperties}
             onClick={(event) => openProject(event, project.slug)}
-            onMouseEnter={() => setHovered(key)} onMouseLeave={() => setHovered(null)} aria-label={`View ${project.title}`} data-ui-sound data-work-project>
+            onMouseEnter={() => setHovered(key)} onMouseLeave={() => setHovered(null)} aria-label={`View ${project.title}`} data-ui-sound data-work-project
+            data-work-wave={!selectedProject ? '' : undefined} data-wave-base-x={tilePositionX} data-wave-base-y={tilePositionY}
+            data-wave-center-x={centerX} data-wave-center-y={centerY} data-wave-speed={depth.speed}>
             <span className="work-tile__image"><img src={project.coverImage} alt={project.coverAlt} draggable="false" /></span>
             <span className="work-tile__caption"><span className="work-tile__title">{Array.from(project.title).map((letter, i) => <span className="work-tile__letter" key={`${letter}-${i}`}><span>{letter}</span><span>{letter}</span></span>)}</span><span className="work-tile__number">{String(index + 1).padStart(2, '0')}</span></span>
           </a>;

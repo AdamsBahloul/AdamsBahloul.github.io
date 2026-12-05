@@ -3,6 +3,7 @@
   --color-surface-raised: #efeeeb;
   --brand-filter: none;
   --grain-texture: url('/images/grain.svg');
+  --page-texture: url('');
   --controls-height: clamp(3.5rem, 6vh, 4.5rem);
   color-scheme: light;
 }
@@ -20,14 +21,14 @@
 }
 
 :root[data-theme='red'] {
-  --color-paper: #9f1225;
-  --color-ink: #171714;
-  --color-muted: #53111b;
+  --color-paper: #E70000;
+  --color-ink: #ffffff;
+  --color-muted: #ffffff;
   --color-line: #721523;
   --color-accent: #ffc24a;
   --color-surface: #b82034;
   --color-surface-raised: #d44a53;
-  --brand-filter: brightness(0);
+  --brand-filter: invert(1);
   color-scheme: light;
 }
 
@@ -51,10 +52,11 @@ body::after {
   position: fixed;
   z-index: 1400;
   inset: 0;
-  background-image: var(--grain-texture);
-  background-size: 160px 160px;
-  mix-blend-mode: soft-light;
-  opacity: .22;
+  background-image: var(--page-texture);
+  background-position: center;
+  background-size: cover;
+  mix-blend-mode: multiply;
+  opacity: .12;
   content: '';
   pointer-events: none;
 }

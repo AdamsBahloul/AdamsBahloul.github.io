@@ -11,32 +11,32 @@ const images = [
   {
     src: './images/projectPic5.webp',
     alt: 'Retro-futurist poster with a central portrait and teal and red geometric shapes',
-    x: -22, y: -5, rotation: -12,
-    spreadX: -105, spreadY: -38, spreadRotation: -17,
+    x: -18, y: 4, rotation: -8, depth: -56, tiltX: 4, tiltY: -5,
+    spreadX: -112, spreadY: -28, spreadRotation: -15, spreadDepth: -78, spreadTiltX: 5, spreadTiltY: -10,
   },
   {
     src: './images/project11.webp',
     alt: 'Sculptural concrete architecture',
-    x: -8, y: -18, rotation: -7,
-    spreadX: -15, spreadY: -45, spreadRotation: -5,
+    x: -9, y: -8, rotation: -4, depth: -28, tiltX: -2, tiltY: -3,
+    spreadX: -60, spreadY: -42, spreadRotation: -8, spreadDepth: -38, spreadTiltX: -3, spreadTiltY: -6,
   },
   {
     src: './images/projectPic3.webp',
     alt: 'Illustrated robotic form with mechanical components and a technical layout',
-    x: 22, y: 14, rotation: 10,
-    spreadX: 15, spreadY: 38, spreadRotation: 7,
-  },
-  {
-    src: './images/projectPic2.webp',
-    alt: 'Black-and-white robotics poster featuring technical diagrams and typography',
-    x: 22, y: -14, rotation: -6,
-    spreadX: 50, spreadY: -35, spreadRotation: 13,
+    x: 0, y: 0, rotation: 0, depth: 0, tiltX: 2, tiltY: 0,
+    spreadX: 0, spreadY: 22, spreadRotation: 1, spreadDepth: 0, spreadTiltX: 2, spreadTiltY: 0,
   },
   {
     src: './images/projectPic1.jpeg',
+    alt: 'Black-and-white robotics poster featuring technical diagrams and typography',
+    x: 9, y: -5, rotation: 4, depth: 30, tiltX: -3, tiltY: 4,
+    spreadX: 58, spreadY: -30, spreadRotation: 9, spreadDepth: 42, spreadTiltX: -4, spreadTiltY: 7,
+  },
+  {
+    src: './images/projectPic2.jpeg',
     alt: 'Colorful circuit board illustration with a winding path and circuit components',
-    x: 12, y: 4, rotation: 2,
-    spreadX: 5, spreadY: 30, spreadRotation: 6,
+    x: 18, y: 8, rotation: 8, depth: 60, tiltX: 3, tiltY: 5,
+    spreadX: 112, spreadY: 15, spreadRotation: 15, spreadDepth: 82, spreadTiltX: 4, spreadTiltY: 11,
   },
 ];
 
@@ -151,13 +151,16 @@ export default function Home() {
         cards.forEach((card, index) => {
           const image = images[index];
           gsap.to(card, {
-            duration: expanded ? 0.58 : 0.68,
+            duration: expanded ? 0.82 : 0.72,
             ease: expanded ? 'power3.out' : 'power3.inOut',
             overwrite: 'auto',
             css: {
               '--card-x': `${expanded ? image.spreadX : image.x}px`,
               '--card-y': `${expanded ? image.spreadY : image.y}px`,
               '--card-rotation': `${expanded ? image.spreadRotation : image.rotation}deg`,
+              '--card-depth': `${expanded ? image.spreadDepth : image.depth}px`,
+              '--card-tilt-x': `${expanded ? image.spreadTiltX : image.tiltX}deg`,
+              '--card-tilt-y': `${expanded ? image.spreadTiltY : image.tiltY}deg`,
             },
           });
         });
@@ -210,7 +213,7 @@ export default function Home() {
         data-home-stack
         data-ui-sound
       >
-        {images.map((image, index) => (
+        {images.map((image) => (
           <span
             className="home-page__card"
             key={image.src}
@@ -219,7 +222,9 @@ export default function Home() {
               '--card-x': `${image.x}px`,
               '--card-y': `${image.y}px`,
               '--card-rotation': `${image.rotation}deg`,
-              zIndex: index + 1,
+              '--card-depth': `${image.depth}px`,
+              '--card-tilt-x': `${image.tiltX}deg`,
+              '--card-tilt-y': `${image.tiltY}deg`,
             } as CSSProperties}
           >
             <img src={image.src} alt="" loading="eager" decoding="async" />
@@ -237,7 +242,13 @@ export default function Home() {
         fetchPriority="high"
         data-home-wordmark
       />
-      <p className="home-page__credit"><span className="home-page__credit-clip"><span className="home-page__credit-line" data-home-credit-line>© 2024-26</span></span></p>
+      <p className="home-page__credit">
+        <a className="home-page__cta" href="/#contact" data-ui-sound aria-label="Let’s talk">
+          <span className="home-page__credit-clip">
+            <span className="home-page__credit-line" data-home-credit-line>LET’S TALK <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </p>
 
     </section>
     <div className="home-page__section-gap" aria-hidden="true" />

@@ -130,7 +130,7 @@ export default function AboutDetails() {
       <div className={styles.nextContent}>
         <p>Currently seeking a local or international internship in Embedded Systems Engineering, Embedded Software, Embedded Linux, IoT, or Robotics. I’m ready to contribute to engineering teams and keep growing through practical work.</p>
         <div className={styles.nextLinks}>
-          <a href="/contact" data-contact-modal="true">Let’s talk <span aria-hidden="true">↗</span></a>
+          <a href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
           <a href="/images/adelabbes.pdf" download="Adam-Bahloul-CV.pdf">Download CV <span aria-hidden="true">↓</span></a>
         </div>
       </div>

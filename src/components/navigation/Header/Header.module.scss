@@ -4,6 +4,8 @@
   z-index: 120;
   height: 6rem;
   background: transparent;
+  --nav-feature-width: 8rem;
+  --nav-feature-gap: clamp(1.6rem, 10.8vw, 6.4rem);
 }
 .menuIsOpen .identity { visibility: hidden; }
 
@@ -23,8 +25,8 @@
 
 .brand {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: -1.5vh;
+  left: .5vw;
   display: block;
   width: 4.1em;
   font-size: clamp(1.3125rem, 1.52vw, 1.4375rem);
@@ -33,8 +35,8 @@
 
 .brand img { display: block; width: 100%; height: auto; object-fit: contain; }
 
-.navigation { display: flex; align-items: center; position: absolute; top: 3.05rem; right: 2.6vw; }
-.links { display: flex; align-items: center; gap: clamp(1.6rem, 3.8vw, 3.4rem); list-style: none; padding: 0; margin: 0; }
+.navigation { display: flex; align-items: center; position: absolute; top: 3.05rem; right: calc(2.6vw + var(--nav-feature-width) + var(--nav-feature-gap)); }
+.links { display: flex; align-items: center; gap: var(--nav-feature-gap); list-style: none; padding: 0; margin: 0; }
 
 .link {
   display: inline-flex;
@@ -125,7 +127,7 @@
 }
 
 :global(:root[data-theme='red']) .header:not(.menuIsOpen) { color: #171714; mix-blend-mode: normal; }
-:global(:root[data-theme='red']) .header:not(.menuIsOpen) .brand img { filter: brightness(0); }
+:global(:root[data-theme='red']) .header:not(.menuIsOpen) .brand img { filter: brightness(0) invert(1); }
 :global(:root[data-theme='red']) .header:not(.menuIsOpen) .link,
 :global(:root[data-theme='red']) .header:not(.menuIsOpen) .link[aria-current='page'],
 :global(:root[data-theme='red']) .header:not(.menuIsOpen) .identity > :global(section),
@@ -134,9 +136,10 @@
 :global(:root[data-theme='red']) .gestureStop { background: var(--color-surface-raised); }
 
 @media (max-width: 62rem) {
+  .header { --nav-feature-gap: clamp(1.25rem, 2.7vw, 2rem); }
   .inner { padding-inline: 3.5vw; }
-  .links { gap: clamp(1.25rem, 2.7vw, 2rem); }
-  .navigation { right: 3.5vw; }
+  .links { gap: var(--nav-feature-gap); }
+  .navigation { right: calc(3.5vw + var(--nav-feature-width) + var(--nav-feature-gap)); left: auto; }
   .brand { font-size: clamp(1.1875rem, 2.55vw, 1.25rem); }
 }
 

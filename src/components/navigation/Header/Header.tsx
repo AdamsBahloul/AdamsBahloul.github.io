@@ -126,17 +126,25 @@ export default function Header() {
       >
         <ul className={styles.links}>
           {navigation.map((item, index) => <li key={item.href} style={{ '--menu-index': index } as CSSProperties}>
-            <NavLink
+            {item.href === '/#contact' ? <a
+              href={item.href}
+              className={styles.link}
+              aria-label={item.label}
+              data-header-nav-item
+              data-ui-sound
+              onClick={() => setMenuOpen(false)}
+            >
+              <RollingLabel label={item.label} />
+            </a> : <NavLink
               to={item.href}
               className={styles.link}
               aria-label={item.label}
               data-header-nav-item
               data-ui-sound
-              data-contact-modal={item.href === '/contact' ? 'true' : undefined}
               onClick={() => setMenuOpen(false)}
             >
               <RollingLabel label={item.label} />
-            </NavLink>
+            </NavLink>}
           </li>)}
         </ul>
       </nav>
@@ -154,7 +162,7 @@ export default function Header() {
       </button>
       <div className={styles.identity}>
         <NavLink className={styles.brand} to="/" aria-label="Portfolio home" data-header-logo onClick={() => setMenuOpen(false)}>
-          <img src="/images/Mainlogo.png" alt="Adam" width="3424" height="839" />
+          <img src="/images/logo.png" alt="Adam" width="3424" height="839" />
         </NavLink>
         {isHome && <IntroBio ready={bioReady} />}
       </div>

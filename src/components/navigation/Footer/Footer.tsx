@@ -43,7 +43,7 @@ export default function Footer() {
           <NavLink className={styles.brand} to="/" aria-label="Adam Bahloul — home">
             <img src="/images/biglogo.png" alt="Adam Bahloul" loading="lazy" decoding="async" />
           </NavLink>
-          <p className={styles.copyrightMark}>© {new Date().getFullYear()}</p>
+
         </div>
 
         <div className={styles.content}>
