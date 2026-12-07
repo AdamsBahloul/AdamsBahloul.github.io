@@ -1,0 +1,91 @@
+.chatToggle {
+  display: grid;
+  width: 2.25rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.chatToggle:hover { background: var(--color-surface); color: var(--color-accent); }
+.chatToggle:hover svg { transform: scale(1.08); }
+.chatToggle svg { transition: transform 220ms var(--ease-standard); }
+
+.panel {
+  position: fixed;
+  z-index: 310;
+  top: 6.5rem;
+  right: 1.5rem;
+  display: flex;
+  width: min(25rem, calc(100vw - 2rem));
+  max-height: min(39rem, calc(100dvh - 8rem));
+  flex-direction: column;
+  padding: 1.1rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 15%);
+  font-family: var(--font-sans);
+  animation: panelIn 260ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes panelIn { from { opacity: 0; transform: translateY(-.4rem) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.panelHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.heading { display: flex; align-items: center; gap: .7rem; }
+.avatar { display: grid; width: 2.3rem; height: 2.3rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--color-line); border-radius: 50%; }
+.eyebrow { margin: 0 0 .2rem; color: var(--color-muted); font-size: .65rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.panelHead h2 { margin: 0; font-size: 1.08rem; font-weight: 600; letter-spacing: -.04em; }
+.close { display: grid; width: 2rem; height: 2rem; flex: 0 0 auto; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.privacy { margin: .85rem 0 0; color: var(--color-muted); font-size: .68rem; line-height: 1.45; }
+.modelBox { margin-top: .75rem; padding: .65rem .7rem; border: 1px solid var(--color-line); background: var(--color-surface); }
+.modelStatus { display: flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 600; }
+.loadButton { margin-top: .55rem; padding: .48rem .65rem; border: 0; background: var(--color-ink); color: var(--color-paper); font: inherit; font-size: .7rem; font-weight: 600; cursor: pointer; }
+.loadButton:disabled { opacity: .55; cursor: wait; }
+.progress { margin: .45rem 0 0; color: var(--color-muted); font-size: .65rem; line-height: 1.4; }
+.transcript { display: flex; min-height: 7rem; flex: 1 1 auto; flex-direction: column; gap: .65rem; overflow: auto; margin: .85rem -.2rem .75rem; padding: .1rem .2rem; overscroll-behavior: contain; }
+.welcomeBlock { display: grid; gap: .7rem; margin: auto 0; }
+.welcome { max-width: 19rem; margin: auto; color: var(--color-muted); font-size: .8rem; line-height: 1.55; text-align: center; }
+.starters { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
+.starters button { padding: .35rem .5rem; border: 1px solid var(--color-line); background: transparent; color: inherit; font: inherit; font-size: .62rem; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease; }
+.starters button:hover { border-color: var(--color-accent); background: var(--color-surface); }
+.message { max-width: 92%; padding: .65rem .75rem; font-size: .75rem; line-height: 1.55; overflow-wrap: anywhere; }
+.message p { margin: 0; white-space: pre-line; }
+.userMessage { align-self: flex-end; background: var(--color-surface-raised); color: var(--color-ink); }
+.assistantMessage { align-self: flex-start; border: 1px solid var(--color-line); background: var(--color-surface); }
+.fallbackLabel { display: block; margin-top: .5rem; color: var(--color-muted); font-size: .61rem; }
+.replyLinks { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .6rem; }
+.replyLinks a { display: inline-flex; align-items: center; gap: .25rem; padding: .35rem .5rem; border: 1px solid var(--color-line); color: var(--color-ink); font-size: .63rem; font-weight: 600; text-decoration: none; }
+.replyLinks a:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.sources { margin-top: .5rem; border-top: 1px solid var(--color-line); padding-top: .4rem; font-size: .65rem; }
+.sources summary { color: var(--color-muted); cursor: pointer; }
+.sources ul { display: grid; gap: .5rem; max-height: 11rem; overflow: auto; margin: .45rem 0 0; padding-left: 1.1rem; }
+.sources li { padding-left: .1rem; }
+.sources li strong,
+.sources li span { display: block; }
+.sources li span { margin-top: .15rem; color: var(--color-muted); line-height: 1.45; }
+.thinking { margin: 0; color: var(--color-muted); font-size: .68rem; }
+.composer { display: flex; align-items: center; gap: .5rem; padding: .35rem .4rem .35rem .7rem; border: 1px solid var(--color-line); }
+.composer input { width: 100%; min-width: 0; padding: .35rem 0; border: 0; outline: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: .76rem; }
+.composer input::placeholder { color: var(--color-muted); opacity: .8; }
+.composer button { display: grid; width: 2rem; height: 2rem; flex: 0 0 auto; place-items: center; padding: 0; border: 0; background: var(--color-ink); color: var(--color-paper); cursor: pointer; }
+.composer button:disabled { opacity: .4; cursor: not-allowed; }
+.close:focus-visible,
+.loadButton:focus-visible,
+.starters button:focus-visible,
+.replyLinks a:focus-visible,
+.composer button:focus-visible,
+.chatToggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+:global(:root[data-theme='red']) .userMessage,
+:global(:root[data-theme='red']) .loadButton,
+:global(:root[data-theme='red']) .composer button { background: var(--color-surface-raised); }
+
+@media (max-width: 42rem) {
+  .panel { top: 5.5rem; right: .75rem; width: min(25rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 6.5rem); padding: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .panel { animation: none; } .chatToggle svg { transition: none; } }

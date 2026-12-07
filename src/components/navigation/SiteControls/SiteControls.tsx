@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, AudioLines, ChevronDown, Palette } from 'lucide-react';
 import GestureControls from '../Header/GestureControls';
+import Chatbot from '../Chatbot/Chatbot';
 import { playUiSound, setUiSoundEnabled } from '../../../utils/uiSound';
 import { useLenis } from '../../../hooks/useLenis';
 import styles from './SiteControls.module.scss';
@@ -101,6 +102,10 @@ export default function SiteControls() {
         <div className={styles.optionRow} onClick={() => setOptionsOpen(false)}>
           <span className={styles.optionLabel}>Hand gesture</span>
           <GestureControls className={styles.gestureButton} />
+        </div>
+        <div className={styles.optionRow} onClick={() => setOptionsOpen(false)}>
+          <span className={styles.optionLabel}>Chatbot</span>
+          <Chatbot className={styles.gestureButton} />
         </div>
         <div className={styles.optionRow}>
           <span className={styles.optionLabel}>Sound</span>
