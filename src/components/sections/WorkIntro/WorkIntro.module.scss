@@ -1,0 +1,78 @@
+.overlay {
+  position: sticky;
+  top: 50svh;
+  z-index: 3;
+  height: 0;
+  margin-top: 50svh;
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  column-gap: .22em;
+  width: 100%;
+  margin: 0;
+  padding-inline: 2.5vw;
+  transform: translateY(-50%);
+  color: var(--color-ink);
+  font-family: 'Akzidenz Grotesk Pro', sans-serif;
+  font-size: clamp(2rem, 6.2vw, 18rem);
+  font-weight: 700;
+  font-synthesis: weight;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.title span { display: block; }
+.spacer { height: 50svh; }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay { position: absolute; top: 50svh; left: 0; width: 100%; margin-top: 0; }
+  .title { justify-content: center; }
+}
+
+.outro {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  // The sticky title releases at the morph endpoint (outro top at 35vh).
+  height: 15svh;
+  color: var(--color-ink);
+}
+
+.allWorks {
+  display: inline-block;
+  color: inherit;
+  font-family: 'Akzidenz Grotesk Pro', sans-serif;
+  font-size: clamp(2rem, 6.2vw, 18rem);
+  font-weight: 700;
+  font-synthesis: weight;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+  text-decoration: underline;
+  text-decoration-thickness: .055em;
+  text-underline-offset: .09em;
+}
+
+.morphCanvas, .overlayLink {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+}
+.morphCanvas { pointer-events: none; }
+.overlayLink { pointer-events: none; }
+.outro .allWorks { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .morphCanvas, .overlayLink { display: none; }
+  .outro { height: 60svh; padding-top: 15svh; }
+  .outro .allWorks { display: inline-block; }
+}

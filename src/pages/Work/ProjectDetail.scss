@@ -5,7 +5,7 @@
 .case-study__hero-copy { max-width: 43rem; padding-bottom: 2rem; }
 .case-study__eyebrow { color: var(--color-muted); font-size: .75rem; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; }
 .case-study__eyebrow span { margin-left: .7rem; }
-.case-study__hero h1 { max-width: 11ch; margin: 1.7rem 0 1.5rem; font-size: clamp(4.5rem, 10vw, 10rem); font-weight: 650; letter-spacing: -.09em; line-height: .83; }
+.case-study__hero h1 { max-width: 11ch; margin: 1.7rem 0 1.5rem; font-size: clamp(4.5rem, 10vw, 10rem); font-weight: 650; letter-spacing: -.09em; line-height: 1.05; }
 .case-study__summary { max-width: 31rem; font-size: clamp(1rem, 1.3vw, 1.3rem); line-height: 1.5; }
 .case-study__meta { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.5rem 2rem; margin: clamp(3rem, 7vw, 6rem) 0 0; }
 .case-study__meta div { min-width: 0; }
@@ -32,7 +32,7 @@
 .case-study__image--wide img { min-height: 24rem; }
 .case-study__chapter--closing { padding-top: 6rem; padding-bottom: 8rem; }
 .case-study__closing-copy { grid-column: 2; max-width: 39rem; }
-.case-study__closing-copy h2 { margin: 1rem 0; font-size: clamp(2.4rem, 5vw, 5rem); letter-spacing: -.07em; line-height: .95; }
+.case-study__closing-copy h2 { margin: 1rem 0; font-size: clamp(2.4rem, 5vw, 5rem); letter-spacing: -.07em; line-height: 1.05; }
 .case-study__closing-copy > p:not(.case-study__eyebrow) { max-width: 33rem; color: var(--color-muted); line-height: 1.55; }
 .case-study__back { display: inline-flex; align-items: center; gap: 1rem; margin-top: 2.5rem; padding: .85rem 1.2rem; border-radius: 99px; background: var(--color-ink); color: var(--color-paper); font-size: .8rem; text-decoration: none; transition: transform .35s ease; }
 :root[data-theme='red'] .case-study__back { background: var(--color-surface-raised); }
@@ -43,7 +43,7 @@
 .case-study__github span { color: var(--color-accent); }
 .case-study__next { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 24vw); align-items: center; gap: clamp(2rem, 6vw, 6rem); min-height: 32rem; overflow: hidden; padding: 5.5rem var(--space-gutter); color: var(--color-ink); text-decoration: none; }
 .case-study__next-label { position: absolute; top: 2.5rem; left: var(--space-gutter); z-index: 1; font-size: .75rem; }
-.case-study__next-title { position: relative; z-index: 1; grid-column: 1; grid-row: 1; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(4rem, 9vw, 10rem); font-weight: 650; letter-spacing: -.085em; line-height: .88; transition: color .5s ease; }
+.case-study__next-title { position: relative; z-index: 1; grid-column: 1; grid-row: 1; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(4rem, 9vw, 10rem); font-weight: 650; letter-spacing: -.085em; line-height: 1.05; transition: color .5s ease; }
 .case-study__next-image { position: relative; z-index: 0; grid-column: 2; grid-row: 1; display: block; width: 100%; aspect-ratio: .8; overflow: hidden; transform: rotate(-5deg); transition: transform .8s cubic-bezier(.2,.75,.25,1); }
 .case-study__next-image img { width: 100%; height: 100%; object-fit: cover; }
 .case-study__next:hover .case-study__next-image { transform: rotate(0) scale(1.04); }

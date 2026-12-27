@@ -1,9 +1,35 @@
 let enabled = true;
 let context: AudioContext | null = null;
 let lastSoundAt = 0;
+let ratchetAudio: HTMLAudioElement | null = null;
+let lastRatchetAt = 0;
 
 export function setUiSoundEnabled(value: boolean) {
   enabled = value;
+  if (!value) {
+    ratchetAudio?.pause();
+    lastRatchetAt = 0;
+  }
+}
+
+/** Play one speed-shaped ratchet tick as the pinned project gallery advances. */
+export function playRatchetSound(scrollVelocity: number) {
+  if (!enabled || typeof window === 'undefined') return;
+  try {
+    ratchetAudio ??= new Audio('/ratchet.mp3');
+    const intensity = Math.min(Math.abs(scrollVelocity) / 1500, 1);
+    const now = performance.now();
+    const cooldown = 190 - intensity * 90;
+    if (now - lastRatchetAt < cooldown) return;
+    lastRatchetAt = now;
+    ratchetAudio.volume = 0.11 + intensity * 0.2;
+    ratchetAudio.playbackRate = 0.82 + intensity * 0.78;
+    ratchetAudio.pause();
+    ratchetAudio.currentTime = 0;
+    void ratchetAudio.play().catch(() => { /* Audio is optional if the browser blocks playback. */ });
+  } catch {
+    // Audio remains optional if playback is unavailable.
+  }
 }
 
 /** A short, soft synthetic tick so the interface needs no downloaded audio file. */

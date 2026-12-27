@@ -68,7 +68,7 @@
   letter-spacing: -.065em;
   line-height: 1.16;
   text-wrap: pretty;
-  color: #464646 !important;
+  color: #aaa !important;
 }
 @media (max-width: 62rem) {
   .layout { grid-template-columns: minmax(0, .72fr) minmax(0, 1.45fr); gap: clamp(2.5rem, 6vw, 5rem); }

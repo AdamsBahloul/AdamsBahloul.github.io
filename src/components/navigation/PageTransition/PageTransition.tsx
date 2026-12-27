@@ -153,7 +153,7 @@ export default function PageTransition() {
       activeTimeline.current?.kill();
       activeTimeline.current = undefined;
       transitioning.current = false;
-      lenisRef.current?.start();
+      if (!document.documentElement.hasAttribute('data-hero-loading')) lenisRef.current?.start();
     };
   }, []);
 

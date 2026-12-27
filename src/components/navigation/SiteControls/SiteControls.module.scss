@@ -1,11 +1,21 @@
 .options {
   position: fixed;
   z-index: 150;
-  top: 3.05rem;
+  top: 1.2rem;
   right: 2.6vw;
   color: var(--color-ink);
   pointer-events: auto;
 }
+.optionsInline {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+}
+.options.optionsInline { top: auto; right: auto; }
 .optionsToggle {
   display: inline-flex;
   align-items: center;
@@ -17,19 +27,55 @@
   background: transparent;
   color: var(--color-ink);
   font: inherit;
-  font-family: var(--font-sans);
-  font-size: .9rem;
-  font-weight: 600;
-  letter-spacing: .035em;
+  font-family: 'Geist Mono', monospace;
+  font-size: inherit;
+  font-weight: 550;
+  letter-spacing: .015em;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   transition: color 220ms ease;
 }
+.optionsInline .optionsToggle {
+  width: auto;
+  justify-content: flex-start;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+.optionsInline .optionsToggle svg { width: 10px; height: 10px; }
 .optionsToggle:hover,
 .optionsToggleOpen { color: var(--color-accent); }
+.optionsInline .optionsToggle:hover,
+.optionsInline .optionsToggleOpen { color: inherit; opacity: .62; }
 .optionsToggle svg { transition: transform 240ms var(--ease-standard); }
 .optionsToggleOpen svg { transform: rotate(180deg); }
+.optionsToggleActive { position: relative; }
+.optionsToggleActive::after {
+  position: absolute;
+  right: 0;
+  bottom: -.28em;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: '';
+}
+.featureLabel { display: inline-flex; }
+.featureLetterWindow { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; }
+.featureLetterTrack {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  transition: transform 480ms cubic-bezier(.75, 0, .25, 1);
+  transition-delay: calc(var(--letter-index) * 30ms);
+  will-change: transform;
+}
+.featureLetter { display: block; height: 1em; line-height: 1; }
+.optionsToggle:hover .featureLetterTrack,
+.optionsToggle:focus-visible .featureLetterTrack { transform: translateY(-50%); }
 .optionsToggle:focus-visible,
 .gestureButton:focus-visible,
 .soundButton:focus-visible,
@@ -54,6 +100,7 @@
   transition: opacity 180ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 280ms;
   pointer-events: none;
 }
+.optionsInline .optionsMenu { right: auto; left: 0; transform-origin: top left; }
 .optionsMenuOpen { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; pointer-events: auto; }
 .optionRow {
   display: flex;
@@ -64,6 +111,21 @@
   padding: .25rem .45rem;
 }
 .optionLabel { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 560; }
+.playgroundPage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-top: .15rem;
+  padding: .8rem .45rem .35rem;
+  border-top: 1px solid var(--color-line);
+  color: inherit;
+  font-size: .72rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.playgroundPage:hover { color: var(--color-accent); }
 .gestureButton,
 .soundButton {
   display: grid;
@@ -140,6 +202,10 @@
   .backTop svg { width: 18px; height: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .featureLetterTrack { transition: none; will-change: auto; }
   .optionsToggle, .optionsMenu, .soundButton svg, .backTop svg { transition: none; }
 }
 :global(:root[data-theme='red']) .optionsToggle { color: var(--color-ink) !important; }
+:global(:root[data-theme='red']) .optionsInline .optionsToggle { color: inherit !important; }
+.themeDot_white { background: #ffffff; }
+.themeDot_orange { background: #ff8500; }

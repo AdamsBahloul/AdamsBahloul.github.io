@@ -30,11 +30,13 @@ const depthLayers = [-480, -360, -240, -120, 0, 120, 240, 360, 480].map((z) => (
 export default function Work() {
   const navigate = useNavigate();
   const stageRef = useRef<HTMLElement>(null);
+  const welcomeMotion = useRef({ position: 0, target: 0 });
   const camera = useRef({ x: WORLD.width / 2, y: WORLD.height / 2 });
   const target = useRef({ x: WORLD.width / 2, y: WORLD.height / 2 });
   const velocity = useRef({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; cameraX: number; cameraY: number } | null>(null);
   const [view, setView] = useState({ x: WORLD.width / 2, y: WORLD.height / 2 });
+  const [welcomePosition, setWelcomePosition] = useState(0);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
@@ -83,6 +85,15 @@ export default function Work() {
         }
         camera.current.x += (target.current.x - camera.current.x) * Math.min(0.2 * step, 1);
         camera.current.y += (target.current.y - camera.current.y) * Math.min(0.2 * step, 1);
+        const welcome = welcomeMotion.current;
+        const welcomeError = welcome.target - welcome.position;
+        // Follow scroll input with monotonic easing: larger scroll deltas move
+        // faster, and the motion naturally settles without springing backward.
+        welcome.position += welcomeError * (1 - (0.82 ** step));
+        if (Math.abs(welcomeError) < 0.12) {
+          welcome.position = welcome.target;
+        }
+        setWelcomePosition((current) => Math.abs(welcome.position - current) > 0.08 ? welcome.position : current);
         const pointer = pointerMotion.current;
         // Ease the cursor field independently from React's camera/layout updates.
         const pointerBlend = Math.min(0.11 * step, 1);
@@ -155,6 +166,7 @@ export default function Work() {
       if (selectedProject) return;
       markScrolling();
       const { deltaY } = (event as CustomEvent<{ deltaY: number }>).detail;
+      welcomeMotion.current.target += deltaY * 0.45;
       velocity.current.x = 0;
       // Hand tracking updates less often than a wheel; keep each impulse small
       // so the existing inertial camera can respond without lurching.
@@ -177,6 +189,7 @@ export default function Work() {
       event.preventDefault();
       if (selectedProject) return;
       markScrolling();
+      welcomeMotion.current.target += event.deltaY * 0.45;
       const deltaX = Math.max(-100, Math.min(100, event.deltaX));
       const deltaY = Math.max(-100, Math.min(100, event.deltaY));
       velocity.current.x = Math.max(-26, Math.min(26, velocity.current.x + deltaX * 0.22));
@@ -238,6 +251,8 @@ export default function Work() {
   };
 
   const copies = [-1, 0, 1];
+  const welcomeStep = viewport.height * 0.18;
+  const welcomeOffset = ((welcomePosition % welcomeStep) + welcomeStep) % welcomeStep;
   const stageBounds = stageRef.current?.getBoundingClientRect();
   const visibleBounds = stageBounds ? {
     left: Math.max(0, -stageBounds.left),
@@ -249,11 +264,11 @@ export default function Work() {
     onPointerDown={startDrag} onPointerMove={dragMove} onPointerLeave={resetPointer} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
     <div className="work-canvas__mist" aria-hidden="true" />
     <div className="work-canvas__welcome" aria-hidden="true">
-      <p>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>
-      <p>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>
-      <p>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>
-      <p>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>
+      <div className="work-canvas__welcome-track" style={{ transform: `translate3d(0, -${welcomeOffset}px, 0)` }}>
+        {Array.from({ length: 5 }, (_, index) => <p key={index} style={{ top: `${index * welcomeStep}px` }}>Welcome to my selected work, a collection of visual studies and technical explorations shaped by curiosity, experimentation, and a desire to make complex ideas clear. Moving between UI / UX, graphic design, embedded systems, electronics, and robotics, these projects explore how thoughtful design and engineering can bring useful ideas to life.</p>)}
+      </div>
     </div>
+    <div className="work-canvas__welcome-rules" aria-hidden="true"><span /><span /></div>
     <div className="work-canvas__word" aria-hidden="true">SELECTED PROJECTS<br />VOL . 01 — 2026 <br />DESIGN × ENGINEERING</div>
 
     <div className="work-canvas__items">

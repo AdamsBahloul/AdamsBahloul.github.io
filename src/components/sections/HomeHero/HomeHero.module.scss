@@ -1,0 +1,175 @@
+.hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  place-items: center;
+  isolation: isolate;
+  background: #000;
+  color: #fff;
+}
+
+.nameStage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+
+.heroReveal {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #fff;
+  clip-path: inset(50% 50% 50% 50%);
+  pointer-events: none;
+}
+
+.name {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0;
+  width: max-content;
+  max-width: 100vw;
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3rem, 9vw, 11rem);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.05;
+  white-space: nowrap;
+  transform: none;
+}
+
+.part {
+  display: inline-flex;
+  flex: 0 0 auto;
+  will-change: transform;
+}
+
+.leftPart { transform-origin: right center; }
+.rightPart { transform-origin: left center; }
+
+.letterWindow {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.letter {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.descriptorMask {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% - 1.5vh);
+  left: 50%;
+  width: max-content;
+  max-width: 90vw;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.descriptor {
+  margin: 0;
+  color: #fff;
+  font-family: 'Geist Mono', monospace;
+  font-size: clamp(.72rem, 1.15vw, 1rem);
+  font-weight: 500;
+  letter-spacing: .04em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scaleX(0);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.imageReveal {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  aspect-ratio: .7;
+  overflow: hidden;
+  background: #111;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  will-change: width, opacity;
+  pointer-events: none;
+}
+
+.projectPhoto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.soundToggle {
+  position: absolute;
+  z-index: 5;
+  right: 1.7vw;
+  bottom: 3.6vh;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .55rem .65rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 72%);
+  font: 400 9px/1 'Geist Mono', monospace;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.soundToggle:hover,
+.soundToggle:focus-visible {
+  border-color: #fff;
+  color: #fff;
+}
+
+.soundToggle:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+
+@media (max-width: 42rem) {
+  .hero { min-height: 100svh; }
+  .name {
+    font-size: clamp(2.75rem, 13vw, 5.2rem);
+    letter-spacing: 0;
+  }
+  .imageReveal { max-width: 100vw; }
+  .descriptor { font-size: .66rem; letter-spacing: .015em; }
+  .soundToggle { right: 1.1rem; bottom: 1.2rem; }
+}
+
+@media (max-width: 22rem) {
+  .name { font-size: 2.5rem; }
+  .descriptor { font-size: .58rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .part,
+  .imageReveal,
+  .projectPhoto,
+  .descriptor,
+  .soundToggle { will-change: auto; }
+  .soundToggle { transition: none; }
+}

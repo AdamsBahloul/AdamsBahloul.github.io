@@ -1,10 +1,19 @@
 html {
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: var(--color-paper);
   color: var(--color-ink);
 }
 
-body { overflow-x: clip; }
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+body {
+  overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
 body { min-height: 100vh; }
 a { color: inherit; }
 ::selection { color: var(--color-paper); background: var(--color-ink); }

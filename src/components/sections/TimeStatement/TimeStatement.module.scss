@@ -1,0 +1,77 @@
+.section {
+  padding: 8vw 0 5vw;
+  overflow: hidden;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: 'Akzidenz Grotesk Pro', sans-serif;
+  font-weight: 700;
+  font-synthesis: weight;
+}
+
+.heading {
+  margin: 0 0 0 25.9vw;
+  font-size: 6.2vw;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.05;
+  text-wrap: nowrap;
+}
+.heading span { display: block; }
+.second { margin: 2.5vw 0 0 12.4vw; }
+
+.clock {
+  position: relative;
+  height: 18vw;
+  margin-top: 8.5vw;
+  font-size: 6.2vw;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.hours, .minutes, .leftColon, .rightColon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.hours { left: 10.7vw; }
+.minutes { right: 10.3vw; }
+.hours i, .minutes i {
+  font-style: normal;
+  font-weight: 500;
+  font-synthesis: none;
+}
+.leftColon { left: 31.1vw; }
+.rightColon { right: 30.4vw; }
+.art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  width: 13.33vw;
+  height: 100%;
+  place-items: center;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--color-ink) 7%, var(--color-paper));
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, var(--color-paper));
+}
+.art span {
+  font-size: clamp(7px, .55vw, 14px);
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .section { padding: 14vw 0 10vw; }
+  .heading { font-size: 9vw; }
+  .second { margin-top: 4vw; }
+  .clock { height: 29vw; margin-top: 12vw; font-size: 7.5vw; }
+  .art { width: 19vw; }
+  .hours { left: 5vw; }
+  .minutes { right: 5vw; }
+  .leftColon { left: 29vw; }
+  .rightColon { right: 28vw; }
+}

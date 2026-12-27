@@ -24,7 +24,7 @@
   font-family: var(--font-sans);
   font-size: clamp(2.4rem, 5vw, 6.2rem);
   font-weight: 650;
-  line-height: 1.02;
+  line-height: 1.05;
   letter-spacing: -.075em;
   text-align: center;
 }
@@ -66,13 +66,13 @@
   .statement {
     width: min(100%, 34rem);
     font-size: clamp(2.45rem, 11.3vw, 4rem);
-    line-height: 1.02;
+    line-height: 1.05;
   }
   .supportingCopy {
     width: min(100%, 34rem);
     margin: 0 auto;
     font-size: clamp(1.8rem, 8vw, 2.4rem);
-    line-height: 1.04;
+    line-height: 1.05;
   }
 }
 

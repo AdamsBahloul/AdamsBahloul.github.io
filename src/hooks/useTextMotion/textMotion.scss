@@ -1,0 +1,24 @@
+[data-text-motion-position] { position: relative; }
+
+[data-text-motion='large'],
+[data-text-motion='playing'] {
+  -webkit-text-fill-color: transparent !important;
+}
+
+[data-text-motion='small'] { filter: blur(var(--text-motion-blur, 5px)); }
+
+[data-text-motion-canvas] {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-text-motion] {
+    -webkit-text-fill-color: inherit !important;
+    filter: none !important;
+  }
+  [data-text-motion-canvas] { display: none; }
+}

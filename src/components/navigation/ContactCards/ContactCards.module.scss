@@ -36,7 +36,7 @@
 }
 .backEyebrow,
 .eyebrow { margin: 0; font-size: .65rem; font-weight: 650; letter-spacing: .1em; }
-.backCard h2 { margin: .7rem 0 1.1rem; font-size: clamp(1.8rem, 3.8vw, 3.4rem); font-weight: 560; letter-spacing: -.07em; line-height: .98; }
+.backCard h2 { margin: .7rem 0 1.1rem; font-size: clamp(1.8rem, 3.8vw, 3.4rem); font-weight: 560; letter-spacing: -.07em; line-height: 1.05; }
 .focusList { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem 1rem; max-width: 30rem; color: #5e5d59; font-size: clamp(.74rem, 1.1vw, .9rem); }
 .base { margin: auto 0 0; padding-top: 1.6rem; font-size: .62rem; font-weight: 650; letter-spacing: .06em; }
 .base span { padding-inline: .45rem; color: var(--color-accent); }
@@ -54,7 +54,7 @@
 :global(:root[data-theme='red']) .contactCard { background: #f0b9a9; }
 .cardHeader { display: flex; justify-content: space-between; gap: 2rem; }
 .eyebrow { color: #a4a39e; }
-.cardHeader h1 { margin: .75rem 0 0; font-size: clamp(2.5rem, 5.2vw, 4.65rem); font-weight: 500; letter-spacing: -.075em; line-height: .9; }
+.cardHeader h1 { margin: .75rem 0 0; font-size: clamp(2.5rem, 5.2vw, 4.65rem); font-weight: 500; letter-spacing: -.075em; line-height: 1.05; }
 .details { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2.5vh, 1.7rem) clamp(1.6rem, 4vw, 3.5rem); margin-top: clamp(1.4rem, 3.7vh, 2.4rem); max-width: 40rem; }
 .detail { display: grid; align-content: start; gap: .38rem; }
 .detail p { margin: 0; color: #999894; font-size: clamp(.78rem, 1.2vw, .95rem); line-height: 1.35; }

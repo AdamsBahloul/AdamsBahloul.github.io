@@ -3,21 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f4f0" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Adam Bahloul is an Embedded Systems Engineering student in Tunisia, exploring Embedded Linux, IoT, Embedded C/C++, robotics, machine learning and edge computing. Seeking internship opportunities." />
     <meta property="og:title" content="Adam Bahloul | Embedded Systems Engineering Student" />
     <meta property="og:description" content="Embedded Systems Engineering student exploring Embedded Linux, IoT, C/C++, robotics, machine learning, and edge computing. Open to internship opportunities." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://adambahloul.me" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/Geist-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Syne-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Adam Bahloul | Embedded Systems Engineering Student</title>
     <script>
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.dataset.heroLoading = 'true';
+      }
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       window.addEventListener('pageshow', () => {
         window.scrollTo(0, 0);
         requestAnimationFrame(() => window.scrollTo(0, 0));
       });
     </script>
+    <style>
+      html[data-hero-loading] { overflow: hidden; background: #fff !important; }
+      html[data-hero-loading] body { overflow: hidden; background: #fff !important; }
+      html[data-hero-loading] [data-site-header] { visibility: hidden; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

@@ -1,130 +1,108 @@
 .footer {
-  padding: 10rem 0 calc(var(--controls-height) + 1rem);
+  position: relative;
+  padding: 6.5vw 0 .6vw;
+  overflow: hidden;
   background: var(--color-paper);
-  background-image: var(--grain-texture);
-  background-size: 160px 160px;
-  background-blend-mode: soft-light;
   color: var(--color-ink);
+  font-family: 'Akzidenz Grotesk Pro', sans-serif;
+  font-weight: 700;
+  font-synthesis: weight;
 }
-.inner {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding-inline: 2.65vw;
-}
-.brandLine {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 2vw;
-}
-.brand { display: block; width: min(96vw, 100%); }
-.brand img { display: block; width: 100%; height: auto; filter: var(--brand-filter, none); }
-.copyrightMark {
-  margin: .2rem 0 0;
-  font-size: clamp(1.35rem, 2.3vw, 2.5rem);
-  font-weight: 650;
-  letter-spacing: -.05em;
-  line-height: 1;
-  white-space: nowrap;
-}
-.content {
-  display: grid;
-  grid-template-columns: minmax(18rem, 1.3fr) minmax(8rem, .55fr) minmax(11rem, .7fr);
-  gap: clamp(2rem, 7vw, 8rem);
-  margin-top: clamp(3.5rem, 5vw, 7rem);
-}
-.invitation { max-width: 38rem; }
-.intro {
-  max-width: 34rem;
-  margin: 0 0 clamp(2rem, 4vw, 4rem);
-  color: var(--color-muted);
-  font-size: clamp(.95rem, 1.15vw, 1.15rem);
-  font-weight: 450;
-  line-height: 1.65;
-}
-.form {
-  display: flex;
-  min-height: clamp(3.5rem, 4vw, 4.5rem);
-  align-items: center;
-  background: var(--color-surface);
-  transition: background 200ms ease;
-}
-.form:focus-within { background: var(--color-surface-raised); }
-.form input {
-  min-width: 0;
-  flex: 1;
-  padding: 0 1.15rem;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: .8rem;
-  font-weight: 600;
-  letter-spacing: .025em;
-}
-.form input::placeholder { color: var(--color-muted); opacity: 1; }
-.form button {
-  display: grid;
-  width: 3.6rem;
-  align-self: stretch;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font-size: 1.75rem;
-  cursor: pointer;
-  transition: color 180ms ease;
-}
-.form button:hover { color: var(--color-accent); }
-.form button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -4px; }
-.formNote { margin: .55rem 0 0; color: var(--color-muted); font-size: .68rem; }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.index,
-.connect { display: flex; align-items: flex-start; flex-direction: column; gap: .58rem; }
-.index h2,
-.connect h2 {
-  margin: 0 0 1.1rem;
-  color: #999893;
-  font-size: .76rem;
-  font-weight: 650;
-  letter-spacing: .055em;
-  text-transform: uppercase;
-}
-.index a,
-.connect a {
-  color: var(--color-ink);
-  font-size: clamp(1.05rem, 1.5vw, 1.45rem);
-  font-weight: 600;
-  letter-spacing: -.04em;
-  line-height: 1.35;
-  text-decoration: none;
-  transition: color 180ms ease, transform 240ms var(--ease-standard);
-}
-.index a:hover,
-.connect a:hover { color: var(--color-accent); transform: translateX(3px); }
-.connect a span { color: var(--color-accent); font-size: .8em; }
 
-@media (max-width: 52rem) {
-  .brand { width: min(79vw, 100%); }
-  .content { grid-template-columns: 1.2fr .8fr; gap: 3rem 2rem; }
-  .invitation { grid-column: 1 / -1; max-width: 34rem; }
-  .intro { margin-bottom: 1.5rem; }
-  .index h2, .connect h2 { margin-bottom: .6rem; }
+.heading {
+  position: relative;
+  margin: 0;
+  font-size: 6.2vw;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.05;
+  text-wrap: nowrap;
 }
-@media (max-width: 38rem) {
-  .footer { padding-top: 1.25rem; padding-bottom: calc(var(--controls-height) + 1rem); }
-  .inner { padding-inline: 1.25rem; }
-  .brandLine { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-  .brand { width: 100%; }
-  .copyrightMark { font-size: 1rem; }
-  .content { grid-template-columns: 1fr 1fr; gap: 2.5rem 1rem; margin-top: 3rem; }
-  .invitation { grid-column: 1 / -1; }
-  .intro { max-width: 25rem; font-size: .95rem; }
-  .index a, .connect a { font-size: 1rem; }
+.first, .second { display: block; }
+.first { margin-left: 42.6vw; }
+.first span { display: inline-block; margin-left: 5.8vw; }
+.second {
+  margin: 2.5vw 0 0 49.7vw;
+  text-align: right;
+  width: 24.6vw;
+}
+.second span { display: inline-block; }
+
+.contact {
+  position: absolute;
+  top: 22vw;
+  left: 25.9vw;
+  font-size: clamp(12px, .95vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.email { margin-top: 3vw; }
+.email p { margin-bottom: .65vw; color: var(--color-muted); }
+.email a { color: inherit; text-decoration: none; }
+.email a:hover { text-decoration: underline; text-underline-offset: .16em; }
+
+.socials {
+  display: flex;
+  justify-content: center;
+  gap: .55vw;
+  margin-top: 8.7vw;
+}
+.socials a {
+  display: grid;
+  width: 4.45vw;
+  height: 4.45vw;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  transition: background-color 220ms ease, color 220ms ease, transform 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.socials a:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transform: translateY(-3px);
+}
+.socials svg { width: max(16px, .95vw); height: max(16px, .95vw); }
+
+.bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1vw;
+  margin-top: 9.2vw;
+  padding-inline: 1.1vw;
+}
+.copyright, .credit {
+  flex: 1;
+  font-size: clamp(11px, .95vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.credit { text-align: right; }
+.wordmark {
+  color: inherit;
+  font-size: 6.2vw;
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: 1.05;
+  text-decoration: none;
+}
+.wordmark:hover { opacity: .7; }
+
+@media (max-width: 600px) {
+  .footer { padding: 14vw 0 2vw; }
+  .heading { font-size: 10vw; }
+  .first { margin-left: 25vw; }
+  .first span { margin-left: 8vw; }
+  .second { width: 48vw; margin: 5vw 0 0 43vw; }
+  .contact { position: static; margin: 8vw 0 0 8vw; font-size: 14px; }
+  .email { margin-top: 4vw; }
+  .socials { gap: 8px; margin-top: 10vw; }
+  .bottom { flex-wrap: wrap; margin-top: 12vw; padding-inline: 4vw; }
+  .wordmark { order: -1; width: 100%; margin-bottom: 4vw; text-align: center; font-size: 10vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .index a, .connect a, .form, .form button { transition: none; }
+  .socials a { transition: none; }
 }
