@@ -23,6 +23,7 @@ export default function ClothPhoto({ src, phase }: Props) {
     }
     const canvas = renderer.domElement;
     canvas.className = styles.heroClothCanvas;
+    canvas.style.visibility = 'hidden';
     canvas.setAttribute('aria-hidden', 'true');
     hero.appendChild(canvas);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,13 +32,6 @@ export default function ClothPhoto({ src, phase }: Props) {
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(0, 1, 1, 0, .1, 30000);
     camera.position.z = 10000;
-    scene.add(new THREE.AmbientLight(0xffffff, 1.7));
-    const key = new THREE.DirectionalLight(0xfff9f0, 2.1);
-    key.position.set(-4, 6, 9);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xd8e7ff, .65);
-    fill.position.set(5, -2, 5);
-    scene.add(fill);
     const cloth = new PaperCloth(phase, 19, 25, true);
     const aspectScale = .75 / (2.15 / 2.45);
     let disposed = false, loaded = false;
@@ -59,7 +53,7 @@ export default function ClothPhoto({ src, phase }: Props) {
     });
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    const material = createPaperMaterial(texture, .995);
+    const material = createPaperMaterial(texture);
     const mesh = new THREE.Mesh(cloth.geometry, material);
     mesh.frustumCulled = false;
     scene.add(mesh);
@@ -191,6 +185,8 @@ export default function ClothPhoto({ src, phase }: Props) {
       cloth.updateSurface();
       syncMesh();
       renderer.render(scene, camera);
+      // Reveal only a freshly rendered frame at the current animated slot size.
+      canvas.style.visibility = hero.hasAttribute('data-cloth-reveal') ? 'visible' : 'hidden';
       if (!reduced.matches) frame = requestAnimationFrame(draw);
     };
     const visibility = () => {

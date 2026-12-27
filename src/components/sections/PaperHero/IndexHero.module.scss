@@ -5,6 +5,13 @@
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-Italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
 
 .overlay {
   --tile-width: min(12.5vw, 23svh, 26rem);
@@ -14,11 +21,28 @@
   z-index: 8;
   display: grid;
   place-items: center;
-  overflow: visible;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  isolation: isolate;
+  overflow: hidden;
+  background: #141413;
+  color: #f4f2ed;
 }
-:global(html[data-hero-loading]) .overlay { background: #fff; color: #181916; }
+.overlay::before {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  height: 100vw;
+  background: url('/images/texture.jpeg') center / cover no-repeat;
+  transform: translate(-50%, -50%) rotate(90deg);
+  mix-blend-mode: color-dodge;
+  pointer-events: none;
+  content: '';
+}
+:global(html[data-hero-loading]) .overlay { color: #fff; }
+.overlay:has(.morphScreen) .composition { visibility: hidden; }
+.overlay:has(.morphScreen) .heroClothCanvas { visibility: hidden; }
+:global(html[data-hero-loading]) .scroll { display: none; }
 .composition {
   display: flex;
   align-items: center;
@@ -100,9 +124,29 @@
   top: calc(100% + .55em);
   left: 0;
   width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: .25em;
   text-align: left;
-  font-weight: 700;
+  font: italic 400 clamp(12px, 1.5vw, 30px)/1.15 'Playfair Display', Georgia, serif;
 }
+.title small { font-size: .6em; }
+.scroll {
+  position: absolute;
+  z-index: 3;
+  bottom: 1.55svh;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: italic 400 clamp(16px, 1.45vw, 30px)/1 'Playfair Display', Georgia, serif;
+  cursor: pointer;
+}
+.scroll svg { width: .8em; height: auto; }
 .lowered .title {
   top: auto;
   bottom: calc(100% + .55em);
@@ -123,8 +167,8 @@
   z-index: 2;
   display: grid;
   place-items: center;
-  background: #fff;
-  color: #181916;
+  background: transparent;
+  color: #fff;
 }
 .morphHeading {
   position: relative;

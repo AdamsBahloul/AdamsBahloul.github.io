@@ -35,6 +35,7 @@ export default function Work() {
   const target = useRef({ x: WORLD.width / 2, y: WORLD.height / 2 });
   const velocity = useRef({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; cameraX: number; cameraY: number } | null>(null);
+  const dragVelocity = useRef({ x: 0, y: 0, lastX: 0, lastY: 0, time: 0 });
   const [view, setView] = useState({ x: WORLD.width / 2, y: WORLD.height / 2 });
   const [welcomePosition, setWelcomePosition] = useState(0);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export default function Work() {
         const step = Math.min((time - previous) / 16.67, 3);
         target.current.x += velocity.current.x * step;
         target.current.y += velocity.current.y * step;
-        const friction = 0.91 ** step;
+        const friction = 0.95 ** step;
         velocity.current.x *= friction;
         velocity.current.y *= friction;
         if (Math.abs(velocity.current.x) < 0.03) velocity.current.x = 0;
@@ -203,6 +204,7 @@ export default function Work() {
     if (selectedProject) return;
     if ((event.target as HTMLElement).closest('a')) return;
     drag.current = { x: event.clientX, y: event.clientY, cameraX: target.current.x, cameraY: target.current.y };
+    dragVelocity.current = { x: 0, y: 0, lastX: event.clientX, lastY: event.clientY, time: event.timeStamp };
     velocity.current = { x: 0, y: 0 };
     stageRef.current?.setPointerCapture(event.pointerId);
     stageRef.current?.classList.add('is-dragging');
@@ -228,11 +230,29 @@ export default function Work() {
       pointer.targetStrength = 1;
     }
     if (!drag.current) return;
+    const sample = dragVelocity.current;
+    const elapsed = Math.max(8, event.timeStamp - sample.time);
+    const blend = 1 - Math.exp(-elapsed / 35);
+    const limit = (value: number) => Math.max(-34, Math.min(34, value));
+    sample.x += (limit(-(event.clientX - sample.lastX) * 16.67 / elapsed) - sample.x) * blend;
+    sample.y += (limit(-(event.clientY - sample.lastY) * 16.67 / elapsed) - sample.y) * blend;
+    sample.lastX = event.clientX;
+    sample.lastY = event.clientY;
+    sample.time = event.timeStamp;
     const dx = event.clientX - drag.current.x;
     const dy = event.clientY - drag.current.y;
     moveCamera(drag.current.cameraX - dx, drag.current.cameraY - dy);
   };
-  const stopDrag = () => { drag.current = null; stageRef.current?.classList.remove('is-dragging'); };
+  const stopDrag = (event: React.PointerEvent<HTMLElement>) => {
+    if (!drag.current) return;
+    const sample = dragVelocity.current;
+    const freshness = Math.exp(-Math.max(0, event.timeStamp - sample.time) / 45);
+    velocity.current = event.type === 'pointercancel' ? { x: 0, y: 0 } : {
+      x: sample.x * freshness * 1.4, y: sample.y * freshness * 1.4,
+    };
+    drag.current = null;
+    stageRef.current?.classList.remove('is-dragging');
+  };
   const resetPointer = () => {
     pointerMotion.current.targetStrength = 0;
     const mist = stageRef.current?.querySelector<HTMLElement>('.work-canvas__mist');
@@ -247,7 +267,10 @@ export default function Work() {
     drag.current = null;
     stageRef.current?.classList.remove('is-dragging');
     setSelectedProject(slug);
-    selectionTimer.current = window.setTimeout(() => navigate(`/work/${slug}`), 980);
+    selectionTimer.current = window.setTimeout(() => {
+      window.dispatchEvent(new Event('portfolio:before-navigation'));
+      navigate(`/work/${slug}`);
+    }, 980);
   };
 
   const copies = [-1, 0, 1];

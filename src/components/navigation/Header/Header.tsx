@@ -99,6 +99,9 @@ export default function Header() {
   }, { scope: headerRef, dependencies: [pathname] });
 
   return <header ref={headerRef} className={styles.header} data-site-header>
+    {pathname === '/' && <NavLink to="/" end className={styles.monogram} aria-label="Adam Bahloul home">
+      <img src="/images/logo.png" alt="" />
+    </NavLink>}
     <div className={styles.topRow}>
       <nav className={styles.navigation} aria-label="Main navigation">
         <ul className={styles.navItems}>

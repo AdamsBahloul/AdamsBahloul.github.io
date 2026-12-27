@@ -138,7 +138,6 @@ export default function ProjectShowcase() {
     >
       <div className={styles.gallery}>
         <div className={`${styles.metadata} ${styles.metadataLeft}`} data-gallery-copy>
-          <span className={styles.index}>{String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
           <h2 className={styles.projectName}>{activeProject.title}</h2>
         </div>
 
@@ -193,8 +192,7 @@ export default function ProjectShowcase() {
         </div>
 
         <div className={`${styles.metadata} ${styles.metadataRight}`} data-gallery-copy>
-          <span className={styles.year}>{activeProject.year}</span>
-          <p className={styles.category}>{activeProject.category}</p>
+          <span className={styles.index}>{String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
         </div>
       </div>
     </section>

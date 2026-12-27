@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ArrowUp, AudioLines, ChevronDown, Palette } from 'lucide-react';
 import GestureControls from '../Header/GestureControls';
@@ -36,6 +37,23 @@ export default function SiteControls({ inline = false, triggerClassName = '' }: 
   const [soundOn, setSoundOn] = useState(readSoundSetting);
   const optionsRef = useRef<HTMLDivElement>(null);
   const optionsToggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+
+  useEffect(() => {
+    if (!optionsOpen) return;
+    const position = () => {
+      const rect = optionsToggleRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const width = Math.min(17 * parseFloat(getComputedStyle(document.documentElement).fontSize), window.innerWidth - 32);
+      setMenuPosition({ top: Math.min(rect.bottom + 10, Math.max(8, window.innerHeight - (menuRef.current?.offsetHeight || 260) - 8)),
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) });
+    };
+    position();
+    window.addEventListener('resize', position);
+    window.addEventListener('scroll', position, { passive: true });
+    return () => { window.removeEventListener('resize', position); window.removeEventListener('scroll', position); };
+  }, [optionsOpen]);
 
   const backToTop = () => {
     if (document.querySelector('.work-canvas')) {
@@ -78,7 +96,7 @@ export default function SiteControls({ inline = false, triggerClassName = '' }: 
   useEffect(() => {
     if (!optionsOpen) return;
     const closeOnOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !optionsRef.current?.contains(event.target)) setOptionsOpen(false);
+      if (event.target instanceof Node && !optionsRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) setOptionsOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -123,7 +141,7 @@ export default function SiteControls({ inline = false, triggerClassName = '' }: 
         <RollingFeatureLabel />
         <ChevronDown size={10} strokeWidth={1.8} aria-hidden="true" />
       </button>
-      <div id="display-options" className={`${styles.optionsMenu} ${optionsOpen ? styles.optionsMenuOpen : ''}`} role="group"
+      {createPortal(<div ref={menuRef} id="display-options" style={{ top: menuPosition.top, left: menuPosition.left }} className={`${styles.optionsMenu} ${optionsOpen ? styles.optionsMenuOpen : ''}`} role="group"
         aria-label="Playground and display options" aria-hidden={!optionsOpen} inert={!optionsOpen}>
         <div className={styles.optionRow} onClick={() => setOptionsOpen(false)}>
           <span className={styles.optionLabel}>Hand gesture</span>
@@ -158,7 +176,7 @@ export default function SiteControls({ inline = false, triggerClassName = '' }: 
         <NavLink to="/playground" className={styles.playgroundPage} data-ui-sound onClick={() => setOptionsOpen(false)}>
           Open Playground <span aria-hidden="true">↗</span>
         </NavLink>
-      </div>
+      </div>, document.body)}
     </div>
     {!inline && <aside className={styles.controls} aria-label="Page controls">
     <button className={styles.backTop} type="button" aria-label="Back to top" title="Back to top" onClick={backToTop}>

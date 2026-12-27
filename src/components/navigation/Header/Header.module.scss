@@ -7,11 +7,12 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 3.55vh 1.7vw 3.6vh;
+  background: transparent;
   color: #ffffff;
+  mix-blend-mode: difference;
   font-family: 'Geist Mono', monospace;
   font-size: clamp(8px, 0.78vw, 90px);
   font-weight: 300;
-  mix-blend-mode: difference;
   letter-spacing: .015em;
   line-height: .2;
 
@@ -25,8 +26,22 @@
   visibility: hidden;
 }
 
+.monogram {
+  position: fixed;
+  z-index: 120;
+  top: 1.65vh;
+  left: 50%;
+  display: block;
+  width: clamp(30px, 3vw, 70px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.monogram img { display: block; width: 100%; height: auto; filter: invert(1); }
+
 .topRow,
 .bottomRow {
+  background: transparent;
+  pointer-events: none;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -34,9 +49,13 @@
   width: 100%;
 }
 .bottomRow {
+  background: transparent;
  font-size: clamp(8px, 0.68vw, 90px);
   font-weight: 300;
 }
+
+.bottomRow .credit,
+.bottomRow .legal { background: transparent; }
 
 .navigation {
   display: flex;

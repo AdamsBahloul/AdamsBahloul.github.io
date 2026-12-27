@@ -1,9 +1,15 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../../../animations/gsapConfig';
-import { projects } from '../../../data/projects';
 import IndexMorph from './IndexMorph';
 import ClothPhoto from './ClothPhoto';
 import styles from './IndexHero.module.scss';
+
+const panels = [
+  { title: 'Masilya Beauty', image: '/images/project_test00007.jpeg', number: '007' },
+  { title: 'ISI Elmanar', image: '/images/project_test00010.jpeg', number: '005' },
+  { title: 'Emora Voice', image: '/images/project_test00009.jpeg', number: '008' },
+  { title: 'Neural Frontier', image: '/images/project_test00008.jpeg', number: '003' },
+];
 
 /** The Index word opens around the project panels and stays open as the hero. */
 export default function IndexHero() {
@@ -33,7 +39,11 @@ export default function IndexHero() {
       delete document.documentElement.dataset.heroLoading;
       window.dispatchEvent(new Event('portfolio:hero-ready'));
     };
-    if (motion.matches) { unlock(); return; }
+    if (motion.matches) {
+      hero.setAttribute('data-cloth-reveal', '');
+      unlock();
+      return () => hero.removeAttribute('data-cloth-reveal');
+    }
     const composition = strip.parentElement!;
     const words = Array.from(composition.querySelectorAll<HTMLElement>(`.${styles.word}`));
     const tiles = Array.from(panels.children) as HTMLElement[];
@@ -87,6 +97,7 @@ export default function IndexHero() {
       tiles.forEach(tile => tile.style.removeProperty('transform'));
     };
     render(0);
+    hero.setAttribute('data-cloth-reveal', '');
     const opening = { progress: 0 };
     const releasePage = () => {
       reset();
@@ -103,6 +114,7 @@ export default function IndexHero() {
     return () => {
       motion.removeEventListener('change', skipAnimation);
       tween.kill();
+      hero.removeAttribute('data-cloth-reveal');
       reset();
     };
   }, [introReady]);
@@ -113,16 +125,26 @@ export default function IndexHero() {
       <span className={styles.word} aria-hidden="true">In</span>
       <div ref={stripRef} className={styles.strip}>
         <div ref={panelsRef} className={styles.panels}>
-          {projects.slice(0, 4).map((project, index) => <div
-            key={project.slug} className={`${styles.tile} ${index % 2 ? styles.lowered : ''}`}
+          {panels.map((project, index) => <div
+            key={project.title} className={`${styles.tile} ${index % 2 ? styles.lowered : ''}`}
             onDragStart={event => event.preventDefault()}>
-            <ClothPhoto src={project.coverImage} phase={index * 1.8} />
-            <span className={styles.title}>{project.title}</span>
+            <ClothPhoto src={project.image} phase={index * 1.8} />
+            <span className={styles.title}>
+              <span>{project.title}</span>
+              <small>({project.number})</small>
+            </span>
           </div>)}
         </div>
       </div>
       <span className={styles.word} aria-hidden="true">dex</span>
     </div>
     {!introReady && <IndexMorph onComplete={finishMorph} />}
+    <button className={styles.scroll} type="button" onClick={() => {
+      document.querySelector('.home-content')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    }}>
+      Scroll <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 2 12 8 23 2 12 13Z" fill="currentColor" /></svg>
+    </button>
   </div>;
 }

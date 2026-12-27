@@ -27,9 +27,11 @@
       });
     </script>
     <style>
-      html[data-hero-loading] { overflow: hidden; background: #fff !important; }
-      html[data-hero-loading] body { overflow: hidden; background: #fff !important; }
+      html[data-hero-loading] { overflow: hidden; background: #000 !important; }
+      html[data-hero-loading] body { overflow: hidden; background: #000 !important; }
       html[data-hero-loading] [data-site-header] { visibility: hidden; }
+      html[data-hero-loading] footer { visibility: hidden !important; }
+      html[data-hero-loading] #main-content { min-height: 100svh; }
     </style>
   </head>
   <body>

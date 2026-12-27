@@ -82,11 +82,17 @@
 .backTop:focus-visible,
 .themeChoice:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .optionsMenu {
-  position: absolute;
-  top: calc(100% + .65rem);
-  right: 0;
+  position: fixed;
+  z-index: 1500;
+  isolation: isolate;
+  mix-blend-mode: normal;
+  font-family: 'Geist Mono', monospace;
+  line-height: 1.35;
+  text-transform: uppercase;
   display: grid;
   width: min(17rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
   gap: .3rem;
   padding: .6rem;
   border: 1px solid var(--color-line);
@@ -100,7 +106,7 @@
   transition: opacity 180ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 280ms;
   pointer-events: none;
 }
-.optionsInline .optionsMenu { right: auto; left: 0; transform-origin: top left; }
+.optionsMenu { transform-origin: top left; }
 .optionsMenuOpen { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; pointer-events: auto; }
 .optionRow {
   display: flex;
@@ -109,6 +115,7 @@
   justify-content: space-between;
   gap: .8rem;
   padding: .25rem .45rem;
+  min-width: 0;
 }
 .optionLabel { display: inline-flex; align-items: center; gap: .45rem; font-size: .82rem; font-weight: 560; }
 .playgroundPage {
@@ -150,7 +157,7 @@
 .gestureButton:hover svg { transform: scale(1.08); }
 .themeRow { flex-wrap: wrap; padding-block: .5rem; border-top: 1px solid var(--color-line); }
 .themeRow .optionLabel { flex: 1 1 auto; }
-.themeChoices { display: flex; align-items: center; gap: .4rem; }
+.themeChoices { display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: wrap; align-items: center; gap: .3rem; }
 .themeChoice { display: inline-flex; min-height: 2rem; align-items: center; gap: .3rem; padding: 0 .32rem; border: 1px solid transparent; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: .62rem; cursor: pointer; }
 .themeChoice:hover,
 .themeChoice[aria-pressed='true'] { border-color: var(--color-line); }

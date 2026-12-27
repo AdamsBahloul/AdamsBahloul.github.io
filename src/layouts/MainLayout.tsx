@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'rea
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from '../components/navigation/Header/Header';
 import Footer from '../components/navigation/Footer/Footer';
-import PageTransition from '../components/navigation/PageTransition/PageTransition';
+import PageTransition, { RouteReady } from '../components/navigation/PageTransition/PageTransition';
 import ContactCards from '../components/navigation/ContactCards/ContactCards';
 import { useLenis } from '../hooks/useLenis';
 import { useTextMotion } from '../hooks/useTextMotion/useTextMotion';
@@ -27,5 +27,5 @@ export default function MainLayout() {
     };
   }, [pathname]);
   const closeContact = useCallback(() => setContactOpen(false), []);
-  return <><a className="skip-link" href="#main-content">Skip to content</a><Header /><main id="main-content" className={workIndex ? 'work-index-main' : undefined} tabIndex={-1}><Suspense fallback={null}><Outlet /></Suspense></main>{!workIndex && <Footer />}<PageTransition />{contactOpen && <ContactCards onClose={closeContact} />}</>;
+  return <><PageTransition><a className="skip-link" href="#main-content">Skip to content</a><Header /><main id="main-content" className={workIndex ? 'work-index-main' : undefined} tabIndex={-1}><Suspense fallback={null}><Outlet /><RouteReady /></Suspense></main>{!workIndex && <Footer />}</PageTransition>{contactOpen && <ContactCards onClose={closeContact} />}</>;
 }

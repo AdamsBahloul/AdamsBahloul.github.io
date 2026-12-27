@@ -47,7 +47,7 @@
 .loadButton { margin-top: .55rem; padding: .48rem .65rem; border: 0; background: var(--color-ink); color: var(--color-paper); font: inherit; font-size: .7rem; font-weight: 600; cursor: pointer; }
 .loadButton:disabled { opacity: .55; cursor: wait; }
 .progress { margin: .45rem 0 0; color: var(--color-muted); font-size: .65rem; line-height: 1.4; }
-.transcript { display: flex; min-height: 7rem; flex: 1 1 auto; flex-direction: column; gap: .65rem; overflow: auto; margin: .85rem -.2rem .75rem; padding: .1rem .2rem; overscroll-behavior: contain; }
+.transcript { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: .65rem; overflow: auto; margin: .85rem -.2rem .75rem; padding: .1rem .2rem; overscroll-behavior: contain; }
 .welcomeBlock { display: grid; gap: .7rem; margin: auto 0; }
 .welcome { max-width: 19rem; margin: auto; color: var(--color-muted); font-size: .8rem; line-height: 1.55; text-align: center; }
 .starters { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
