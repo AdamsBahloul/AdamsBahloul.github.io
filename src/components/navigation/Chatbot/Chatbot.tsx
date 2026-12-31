@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import type { MLCEngineInterface } from '@mlc-ai/web-llm';
@@ -23,7 +23,9 @@ function sourceOnlyReply(sources: PersonalContext[]) {
   return `Here's what I found in the portfolio: ${sources.map((source, index) => `${source.text} [S${index + 1}]`).join('\n\n')}`;
 }
 
-export default function Chatbot({ className }: { className?: string }) {
+export default function Chatbot({ className, embedded = false, placeholder = 'Ask a question…', children }: {
+  className?: string; embedded?: boolean; placeholder?: string; children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const [modelState, setModelState] = useState<ModelState>('idle');
   const [modelProgress, setModelProgress] = useState('');
@@ -36,8 +38,20 @@ export default function Chatbot({ className }: { className?: string }) {
   const workerRef = useRef<Worker | null>(null);
   const engineRef = useRef<MLCEngineInterface | null>(null);
   const messageIdRef = useRef(0);
+  const loadingRef = useRef(false);
+  const transcriptRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+
+  useEffect(() => {
+    const openFromPortfolio = (event: Event) => {
+      const question = (event as CustomEvent<string>).detail;
+      if (question) setInput(question);
+      setOpen(true);
+    };
+    window.addEventListener('portfolio-chat-open', openFromPortfolio);
+    return () => window.removeEventListener('portfolio-chat-open', openFromPortfolio);
+  }, []);
 
   const close = () => {
     setOpen(false);
@@ -63,12 +77,13 @@ export default function Chatbot({ className }: { className?: string }) {
   }, [open]);
 
   const loadModel = async () => {
-    if (modelState === 'loading' || engineRef.current) return;
+    if (loadingRef.current || engineRef.current) return;
     if (!('gpu' in navigator)) {
       setModelState('error');
       setModelProgress('WebGPU is unavailable here. Source-grounded answers still work below.');
       return;
     }
+    loadingRef.current = true;
     setModelState('loading');
     setModelProgress('Preparing the local model…');
     try {
@@ -86,13 +101,23 @@ export default function Chatbot({ className }: { className?: string }) {
       workerRef.current = null;
       setModelState('error');
       setModelProgress('The local model could not start. Source-grounded answers are still available.');
+    } finally {
+      loadingRef.current = false;
     }
   };
+
+  useEffect(() => {
+    if (embedded) void loadModel();
+  }, [embedded]);
+
+  useEffect(() => {
+    if (messages.length && transcriptRef.current) transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
+  }, [messages, busy]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const question = input.trim();
-    if (!question || busy) return;
+    if (!question || busy || (embedded && modelState === 'loading')) return;
     setInput('');
     const userMessage: ChatItem = { id: messageIdRef.current++, role: 'user', text: question, sources: [] };
     setMessages((previous) => [...previous, userMessage]);
@@ -164,6 +189,25 @@ export default function Chatbot({ className }: { className?: string }) {
     setOpen((value) => !value);
   };
 
+  if (embedded) return <div className={`${styles.embedded} ${className ?? ''}`}>
+    {modelState !== 'ready' && <div className={styles.embeddedStatus} role="status">
+      {modelState === 'error' ? <><span>{modelProgress}</span><button type="button" onClick={() => void loadModel()}>Retry</button></> : 'Loading local AI…'}
+    </div>}
+    <div ref={transcriptRef} className={styles.embeddedTranscript} data-lenis-prevent tabIndex={0} aria-live="polite" aria-label="Conversation">
+      {messages.length === 0 && children}
+      {messages.map(message => <article key={message.id} className={`${styles.message} ${message.role === 'user' ? styles.userMessage : styles.assistantMessage}`}>
+        <p>{message.text}</p>
+        {message.links?.map(link => <a key={link.url} href={link.url}>{link.label} ↗</a>)}
+      </article>)}
+      {busy && <p className={styles.thinking}>Thinking…</p>}
+    </div>
+    <form className={styles.embeddedComposer} onSubmit={event => void submit(event)}>
+      <input ref={inputRef} value={input} onChange={event => setInput(event.target.value)} maxLength={500}
+        placeholder={placeholder} aria-label="Your question" disabled={busy} />
+      <button type="submit" aria-label="Send question" disabled={!input.trim() || busy || modelState === 'loading'}>↑</button>
+    </form>
+  </div>;
+
   return <>
     <button ref={openerRef} className={className ?? styles.chatToggle} type="button" onClick={openChat}
       aria-label="Open portfolio chatbot" aria-expanded={open} aria-haspopup="dialog">
@@ -192,7 +236,7 @@ export default function Chatbot({ className }: { className?: string }) {
           {modelProgress && <p className={styles.progress}>{modelProgress}</p>}
         </div>
 
-        <div className={styles.transcript} data-lenis-prevent tabIndex={0} aria-live="polite" aria-label="Chat messages">
+        <div ref={transcriptRef} className={styles.transcript} data-lenis-prevent tabIndex={0} aria-live="polite" aria-label="Chat messages">
           {messages.length === 0 && <div className={styles.welcomeBlock}>
             <p className={styles.welcome}>Say hello, ask about Adam’s work, or explore a topic. Load the local AI for open conversation.</p>
             <div className={styles.starters} aria-label="Suggested questions">

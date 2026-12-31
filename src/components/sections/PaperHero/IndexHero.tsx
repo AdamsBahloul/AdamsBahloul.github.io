@@ -5,10 +5,10 @@ import ClothPhoto from './ClothPhoto';
 import styles from './IndexHero.module.scss';
 
 const panels = [
-  { title: 'Masilya Beauty', image: '/images/project_test00007.jpeg', number: '007' },
-  { title: 'ISI Elmanar', image: '/images/project_test00010.jpeg', number: '005' },
-  { title: 'Emora Voice', image: '/images/project_test00009.jpeg', number: '008' },
-  { title: 'Neural Frontier', image: '/images/project_test00008.jpeg', number: '003' },
+  { title: 'Masilya Beauty', image: '/images/ProjectImage00002.jpeg', number: '007' },
+  { title: 'ISI Elmanar', image: '/images/ProjectImage00001.jpeg', number: '005' },
+  { title: 'Emora Voice', image: '/images/ProjectImage00005.jpeg', number: '008' },
+  { title: 'Neural Frontier', image: '/images/ProjectImage00003.jpeg', number: '003' },
 ];
 
 /** The Index word opens around the project panels and stays open as the hero. */
@@ -18,6 +18,34 @@ export default function IndexHero() {
   const panelsRef = useRef<HTMLDivElement>(null);
   const [introReady, setIntroReady] = useState(() => !document.documentElement.hasAttribute('data-hero-loading'));
   const finishMorph = useCallback(() => setIntroReady(true), []);
+
+  useLayoutEffect(() => {
+    const hero = heroRef.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!hero || motion.matches) return;
+    const cloud = { x: 0, y: 0 };
+    const paint = () => {
+      hero.style.setProperty('--cloud-x', `${cloud.x}px`);
+      hero.style.setProperty('--cloud-y', `${cloud.y}px`);
+    };
+    const moveX = gsap.quickTo(cloud, 'x', { duration: 1.1, ease: 'power3.out', onUpdate: paint });
+    const moveY = gsap.quickTo(cloud, 'y', { duration: 1.1, ease: 'power3.out', onUpdate: paint });
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      const bounds = hero.getBoundingClientRect();
+      moveX(((event.clientX - bounds.left) / bounds.width - .5) * 70);
+      moveY(((event.clientY - bounds.top) / bounds.height - .5) * 70);
+    };
+    const reset = () => { moveX(0); moveY(0); };
+    hero.addEventListener('pointermove', move);
+    hero.addEventListener('pointerleave', reset);
+    return () => {
+      hero.removeEventListener('pointermove', move);
+      hero.removeEventListener('pointerleave', reset);
+      moveX.tween.kill(); moveY.tween.kill();
+      hero.style.removeProperty('--cloud-x'); hero.style.removeProperty('--cloud-y');
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,6 +87,8 @@ export default function IndexHero() {
     const tileGap = parseFloat(getComputedStyle(panels).columnGap) || 0;
     const outerShare = (2 * tileWidth + tileGap) / stripBounds.width;
     const render = (progress: number) => {
+      const overlap = Math.min(1, Math.max(0, (progress - .75) / .25));
+      composition.style.setProperty('--overlap-progress', String(overlap * overlap * (3 - 2 * overlap)));
       // The outer cards fill the first opening. Once full size, they move
       // apart while the inner cards grow in the space between them.
       const outerStart = .045;
@@ -66,9 +96,9 @@ export default function IndexHero() {
       const inner = Math.max(0, (progress - outerShare) / (1 - outerShare));
       strip.style.width = `${stripBounds.width * progress}px`;
       composition.style.columnGap = `${gap * outer}px`;
-      const openingLeft = words[0].getBoundingClientRect().right;
-      const openingRight = words[1].getBoundingClientRect().left;
       const stripRect = strip.getBoundingClientRect();
+      const openingLeft = stripRect.left;
+      const openingRight = stripRect.right;
       const stripCenter = stripRect.left + stripRect.width / 2;
       const padding = Math.min(6, Math.max(0, openingRight - openingLeft) * .04);
       const halfExtent = (tileWidth + tileGap) * (outer / 2 + inner) + tileWidth * outer / 2;
@@ -92,6 +122,7 @@ export default function IndexHero() {
       });
     };
     const reset = () => {
+      composition.style.removeProperty('--overlap-progress');
       strip.style.removeProperty('width');
       composition.style.removeProperty('column-gap');
       tiles.forEach(tile => tile.style.removeProperty('transform'));
@@ -107,11 +138,23 @@ export default function IndexHero() {
       progress: 1, duration: 1.35, delay: .2, ease: 'power2.inOut',
       onUpdate: () => render(opening.progress), onComplete: releasePage,
     });
+    // Finish the measured reveal before the browser suspends its animation clock.
+    const settleReveal = () => {
+      if (tween.isActive() || opening.progress < 1) tween.progress(1);
+    };
+    const onVisibility = () => { if (document.hidden) settleReveal(); };
+    const onPageShow = () => { if (opening.progress < 1) settleReveal(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('resize', settleReveal);
     const skipAnimation = () => {
       if (motion.matches) { tween.kill(); releasePage(); }
     };
     motion.addEventListener('change', skipAnimation);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('resize', settleReveal);
       motion.removeEventListener('change', skipAnimation);
       tween.kill();
       hero.removeAttribute('data-cloth-reveal');
@@ -121,8 +164,8 @@ export default function IndexHero() {
 
   return <div ref={heroRef} className={styles.overlay} data-index-hero>
     <div className={styles.composition}>
-      <h1 className={styles.visuallyHidden}>Index</h1>
-      <span className={styles.word} aria-hidden="true">In</span>
+      <h1 className={styles.visuallyHidden}>Adam</h1>
+      <span className={styles.word} data-word="Ad" aria-hidden="true">Ad</span>
       <div ref={stripRef} className={styles.strip}>
         <div ref={panelsRef} className={styles.panels}>
           {panels.map((project, index) => <div
@@ -136,7 +179,7 @@ export default function IndexHero() {
           </div>)}
         </div>
       </div>
-      <span className={styles.word} aria-hidden="true">dex</span>
+      <span className={styles.word} data-word="am" aria-hidden="true">am</span>
     </div>
     {!introReady && <IndexMorph onComplete={finishMorph} />}
     <button className={styles.scroll} type="button" onClick={() => {

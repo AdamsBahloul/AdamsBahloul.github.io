@@ -89,3 +89,23 @@
   .panel { top: 5.5rem; right: .75rem; width: min(25rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 6.5rem); padding: .95rem; }
 }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .chatToggle svg { transition: none; } }
+
+.embedded {
+  position: absolute;
+  inset: calc(var(--panel-padding) + 3.5em) var(--panel-padding) var(--panel-padding);
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-height: 0;
+}
+.embeddedStatus { font-size: .75em; color: #777; display: flex; gap: .5em; align-items: center; }
+.embeddedStatus button { cursor: pointer; font: inherit; }
+.embeddedTranscript { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .75em; }
+.embeddedTranscript > :global(.work-index-panel__content) { position: static; overflow: visible; }
+.embedded .message { font-size: inherit; border-radius: 10px; }
+.embedded .message a { color: inherit; }
+.embeddedComposer { position: relative; flex: 0 0 18%; min-height: 6em; display: flex; align-items: flex-end; background: #e2e2e2; border-radius: 10px; padding: .85em; box-sizing: border-box; }
+.embeddedComposer input { flex: 1; min-width: 0; align-self: flex-start; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.embeddedComposer input::placeholder { color: #747474; opacity: 1; }
+.embeddedComposer button { width: 2em; height: 2em; border: 0; border-radius: 8px; background: #151515; color: white; font: inherit; cursor: pointer; }
+.embeddedComposer button:disabled { background: #797979; cursor: default; }

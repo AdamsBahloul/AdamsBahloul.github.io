@@ -57,6 +57,9 @@ export default function Home() {
       const progress = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
       const bulge = motion.matches ? 0 : Math.sin(Math.PI * progress);
       content.style.setProperty('--hero-bulge', String(bulge));
+      const shrink = motion.matches ? 0 : progress;
+      hero.style.setProperty('--hero-scale', String(1 - .25 * shrink));
+      hero.style.setProperty('--hero-inset', String(shrink));
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -71,12 +74,14 @@ export default function Home() {
       window.removeEventListener('resize', schedule);
       motion.removeEventListener('change', schedule);
       content.style.removeProperty('--hero-bulge');
+      hero.style.removeProperty('--hero-scale');
+      hero.style.removeProperty('--hero-inset');
     };
   }, []);
 
   return <>
     <section ref={heroRef} className="hero-space" id="home" aria-label="Portfolio introduction">
-      <PaperHero />
+      <div className="hero-space__frame"><PaperHero /></div>
     </section>
     <div ref={contentRef} className="home-content">
     <svg className="home-content__bulge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

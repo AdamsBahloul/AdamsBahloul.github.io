@@ -13,8 +13,19 @@
   width: 100%;
   height: 100svh;
   overflow: visible;
-  background: var(--color-paper);
+  background: color-mix(in srgb, var(--color-paper), #101010 calc(100% * var(--hero-inset, 0)));
   color: var(--color-ink);
+}
+
+.hero-space__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: scale(var(--hero-scale, 1));
+  transform-origin: center center;
+  border-radius: calc(20px * var(--hero-inset, 0));
+  box-shadow: 0 8px 28px rgb(0 0 0 / calc(.08 * var(--hero-inset, 0)));
+  will-change: transform;
 }
 
 .home-content {
@@ -37,6 +48,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-content__bulge { display: none; }
+  .hero-space__frame { transform: none; will-change: auto; }
 }
 
 /* Positions follow the reference's 37% spine and staggered type grid. */

@@ -15,6 +15,8 @@ export default function ClothPhoto({ src, phase }: Props) {
     const host = hostRef.current;
     const hero = host?.closest<HTMLElement>('[data-index-hero]');
     if (!host || !hero) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) return;
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -26,7 +28,6 @@ export default function ClothPhoto({ src, phase }: Props) {
     canvas.style.visibility = 'hidden';
     canvas.setAttribute('aria-hidden', 'true');
     hero.appendChild(canvas);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene();
@@ -34,7 +35,7 @@ export default function ClothPhoto({ src, phase }: Props) {
     camera.position.z = 10000;
     const cloth = new PaperCloth(phase, 19, 25, true);
     const aspectScale = .75 / (2.15 / 2.45);
-    let disposed = false, loaded = false;
+    let disposed = false, loaded = false, contextLost = false;
     const texture = new THREE.TextureLoader().load(src, (imageTexture) => {
       if (disposed) return;
       const image = imageTexture.image as HTMLImageElement;
@@ -49,7 +50,6 @@ export default function ClothPhoto({ src, phase }: Props) {
       }
       imageTexture.needsUpdate = true;
       loaded = true;
-      setReady(true);
     });
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -86,14 +86,18 @@ export default function ClothPhoto({ src, phase }: Props) {
       const slot = host.getBoundingClientRect();
       mesh.visible = loaded && slot.width > .1 && slot.height > .1;
       if (!mesh.visible) return;
-      unit = slot.height / 2.45;
+      // Convert viewport bounds back to canvas coordinates when the hero is scaled.
+      const scaleX = hero.clientWidth / area.width || 1;
+      const scaleY = hero.clientHeight / area.height || 1;
+      const slotWidth = slot.width * scaleX, slotHeight = slot.height * scaleY;
+      unit = slotHeight / 2.45;
       mesh.scale.set(unit * aspectScale, unit, unit);
-      const baseX = slot.left + slot.width / 2 - area.left;
-      const baseY = slot.top + slot.height / 2 - area.top;
-      const x = THREE.MathUtils.clamp(baseX + offset.x, slot.width / 2, area.width - slot.width / 2);
-      const y = THREE.MathUtils.clamp(baseY + offset.y, slot.height / 2, area.height - slot.height / 2);
+      const baseX = (slot.left + slot.width / 2 - area.left) * scaleX;
+      const baseY = (slot.top + slot.height / 2 - area.top) * scaleY;
+      const x = THREE.MathUtils.clamp(baseX + offset.x, slotWidth / 2, hero.clientWidth - slotWidth / 2);
+      const y = THREE.MathUtils.clamp(baseY + offset.y, slotHeight / 2, hero.clientHeight - slotHeight / 2);
       offset.set(x - baseX, y - baseY);
-      mesh.position.set(x, area.height - y, 0);
+      mesh.position.set(x, hero.clientHeight - y, 0);
       mesh.updateMatrixWorld();
     };
     const setRay = (event: PointerEvent) => {
@@ -145,7 +149,7 @@ export default function ClothPhoto({ src, phase }: Props) {
 
     const draw = (now: number) => {
       frame = 0;
-      if (disposed || !visible || document.hidden) return;
+      if (disposed || !visible || document.hidden || contextLost) return;
       const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 30;
       if (last && dt < 1 / 30) { frame = requestAnimationFrame(draw); return; }
       last = now;
@@ -186,13 +190,37 @@ export default function ClothPhoto({ src, phase }: Props) {
       syncMesh();
       renderer.render(scene, camera);
       // Reveal only a freshly rendered frame at the current animated slot size.
-      canvas.style.visibility = hero.hasAttribute('data-cloth-reveal') ? 'visible' : 'hidden';
+      if (loaded && mesh.visible && hero.hasAttribute('data-cloth-reveal') && !renderer.getContext().isContextLost()) {
+        canvas.style.visibility = 'visible';
+        setReady(true);
+      } else {
+        canvas.style.visibility = 'hidden';
+        setReady(false);
+      }
       if (!reduced.matches) frame = requestAnimationFrame(draw);
     };
     const visibility = () => {
-      if (visible && !document.hidden && !frame) { last = 0; frame = requestAnimationFrame(draw); }
-      else if ((!visible || document.hidden) && frame) { cancelAnimationFrame(frame); frame = 0; }
+      if (visible && !document.hidden && !contextLost && !frame) {
+        last = 0; accumulator = 0; resize(); frame = requestAnimationFrame(draw);
+      } else if (!visible || document.hidden || contextLost) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0; last = 0; accumulator = 0; hover = null; grab = null;
+        offset.set(0, 0); desiredOffset.set(0, 0); velocity.set(0, 0);
+        returnFrom.set(0, 0); coasting = false; returning = false; releaseAge = 0;
+        cloth.release(true);
+        canvas.style.visibility = 'hidden';
+        canvas.style.zIndex = '';
+        setReady(false);
+      }
     };
+    const loseContext = (event: Event) => {
+      event.preventDefault(); contextLost = true; visibility();
+    };
+    const restoreContext = () => {
+      contextLost = false; visibility();
+    };
+    canvas.addEventListener('webglcontextlost', loseContext);
+    canvas.addEventListener('webglcontextrestored', restoreContext);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting; visibility();
     });
@@ -219,6 +247,8 @@ export default function ClothPhoto({ src, phase }: Props) {
       hero.removeEventListener('lostpointercapture', up);
       hero.removeEventListener('pointerleave', leave);
       document.removeEventListener('visibilitychange', visibility);
+      canvas.removeEventListener('webglcontextlost', loseContext);
+      canvas.removeEventListener('webglcontextrestored', restoreContext);
       cloth.dispose(); texture.dispose(); material.dispose(); renderer.dispose(); canvas.remove();
     };
   }, [src, phase]);

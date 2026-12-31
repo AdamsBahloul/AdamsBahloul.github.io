@@ -121,27 +121,5 @@ export default function Header() {
         ADAMSBAHLOUL@GMAIL.COM
       </a>
     </div>
-
-    <div className={styles.bottomRow}>
-      <p className={styles.credit} data-header-bottom-item>
-        <span>CRAFTED BY </span>
-        <a href="https://www.linkedin.com/in/bahloul-adam/" target="_blank" rel="noreferrer" data-ui-sound>
-          ADAM BAHLOUL
-        </a>
-      </p>
-      <div className={styles.legal} aria-label="Legal information" data-header-bottom-item>
-        {(['terms', 'privacy'] as const).map((page) => <button key={page} type="button" onClick={(event) => {
-          legalTriggerRef.current = event.currentTarget;
-          setLegalPage(page);
-        }}>{page.toUpperCase()}</button>)}
-      </div>
-    </div>
-    <dialog ref={legalDialogRef} className={styles.legalDialog} onClose={closeLegal} aria-labelledby="legal-title">
-      <h2 id="legal-title">{legalPage === 'privacy' ? 'Privacy' : 'Terms'}</h2>
-      {legalPage === 'privacy'
-        ? <p>Theme and sound preferences are saved in your browser. Chat questions stay in the browser and are not saved. The optional local model downloads its files when enabled.</p>
-        : <p>This portfolio presents Adam Bahloul’s work and background. Please contact Adam for permission to reuse portfolio content.</p>}
-      <button type="button" onClick={() => legalDialogRef.current?.close()}>Close</button>
-    </dialog>
   </header>;
 }

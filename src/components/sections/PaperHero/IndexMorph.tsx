@@ -37,7 +37,7 @@ export default function IndexMorph({ onComplete }: { onComplete: () => void }) {
       }
     };
     const font = getComputedStyle(heading);
-    document.fonts.load(`${font.fontWeight} ${font.fontSize} ${font.fontFamily}`)
+    document.fonts.load(`${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`)
       .then(start, finish);
     return () => {
       disposed = true;
@@ -48,7 +48,7 @@ export default function IndexMorph({ onComplete }: { onComplete: () => void }) {
 
   return <div className={styles.morphScreen} aria-hidden="true">
     <h2 ref={headingRef} className={styles.morphHeading}>
-      <span>Index</span>
+      <span>Adam</span>
       <canvas ref={canvasRef} className={styles.morphCanvas} />
     </h2>
   </div>;
