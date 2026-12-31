@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { gsap, useGSAP } from '../../../animations/gsapConfig';
 import SiteControls from '../SiteControls/SiteControls';
@@ -22,19 +22,6 @@ function RollingLabel({ label }: { label: string }) {
 
 export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
-  const legalDialogRef = useRef<HTMLDialogElement>(null);
-  const legalTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [legalPage, setLegalPage] = useState<'terms' | 'privacy' | null>(null);
-
-  useEffect(() => {
-    const dialog = legalDialogRef.current;
-    if (legalPage && dialog && !dialog.open) dialog.showModal();
-  }, [legalPage]);
-
-  const closeLegal = () => {
-    setLegalPage(null);
-    legalTriggerRef.current?.focus();
-  };
   const { pathname } = useLocation();
 
   const completeEntrance = () => {
